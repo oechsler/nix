@@ -16,7 +16,7 @@
 # - Papirus tray icons with customizable mappings (Hyprland only, ignored on KDE)
 #
 # Tray Icons:
-# - Default mappings use Papirus-Dark icons for Steam, Nextcloud, Mumble, Vesktop, Trayscale
+# - Default mappings use Papirus-Dark icons for Steam, Nextcloud, Vesktop, Trayscale
 # - Mappings are feature-gated (only active apps get their icons)
 # - Customize or add mappings via: features.desktop.tray.icons = { "AppId" = "icon-name"; };
 # - This option has no effect on KDE (Plasma manages its own tray icons)
@@ -147,7 +147,6 @@ let
       Nextcloud = papirusPanelIcon "state-ok";
     }
     // lib.optionalAttrs features.apps.enable {
-      Mumble = papirusPanelIcon "mumble-indicator";
       "Proton Pass_status_icon_1" = papirusPanelIcon "dialog-password-panel";
       vesktop_status_icon_1 = papirusPanelIcon "discord-tray";
     }

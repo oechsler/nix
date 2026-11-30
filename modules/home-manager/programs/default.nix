@@ -26,11 +26,9 @@
     ./git.nix
     ./kubernetes.nix
     ./mangohud.nix
-    ./mumble.nix
     ./neovim.nix
     ./opencode.nix
     ./proton-pass.nix
-    ./pvetui.nix
     ./tmux.nix
   ]
   ++ lib.optional features.desktop.enable ./terminal.nix;

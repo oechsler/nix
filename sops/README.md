@@ -111,8 +111,6 @@ derived from the corresponding Nix configuration.
 | `opencode/provider/<name>/api-key`        | Model provider API key        | provider name |
 | `opencode/mcp/<name>/token`               | MCP bearer token              | MCP name      |
 | `opencode/mcp/<name>/oauth-client-secret` | MCP OAuth client secret       | MCP name      |
-| `pvetui/<name>/token-secret`              | Proxmox API token             | profile name  |
-| `mumble/certificate`                      | Optional Mumble identity      | none          |
 
 The fixed parts of these paths must match the consuming module. Variable names
 must match the identifier used by the host configuration. A host may use only a

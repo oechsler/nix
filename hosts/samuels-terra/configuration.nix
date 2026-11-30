@@ -176,29 +176,6 @@
 
     # --- Operations Tools ---
     ops = {
-      pvetui = {
-        defaultProfile = "all-servers";
-        groups = {
-          "all-servers" = {
-            mode = "aggregate";
-          };
-        };
-        profiles = [
-          {
-            name = "server-1";
-            addr = "https://proxmox-1.lan.oechsler.it";
-            sshAddr = "server-1.srv.oechsler.it";
-            groups = [ "all-servers" ];
-          }
-          {
-            name = "server-2";
-            addr = "https://proxmox-2.lan.oechsler.it";
-            sshAddr = "server-2.srv.oechsler.it";
-            groups = [ "all-servers" ];
-          }
-        ];
-      };
-
       kubernetes = {
         defaultContext = "k3s.oechsler.it";
         clusters = [
@@ -217,14 +194,6 @@
     };
 
     # --- Applications ---
-    apps.mumble = {
-      username = "Sam";
-      servers = [
-        {
-          host = "mumble.at.oechsler.it";
-        }
-      ];
-    };
   };
 
   hardware.mediatek-mt7927 = {

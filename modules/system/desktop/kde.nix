@@ -21,8 +21,7 @@
   config = lib.mkIf (config.features.desktop.enable && config.features.desktop.wm == "kde") {
     features.desktop.kde.tray = {
       shown = lib.mkDefault (
-        [ "Mumble" ]
-        ++ lib.optional config.features.apps.nextcloud.enable "Nextcloud"
+        (lib.optional config.features.apps.nextcloud.enable "Nextcloud")
         ++ [
           "Proton Pass_status_icon_1"
           "dev.deedles.Trayscale"

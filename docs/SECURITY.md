@@ -101,8 +101,8 @@ SSH server is off by default (`features.ssh.enable = false`). When enabled:
 
 ### Secrets Management
 
-Secrets such as WiFi passwords, SMB credentials, API keys, and Mumble
-certificates are encrypted with SOPS and age. The repository uses an
+Secrets such as WiFi passwords, SMB credentials, and API keys are encrypted
+with SOPS and age. The repository uses an
 SSH-derived Age identity. Secrets are never stored in plain text in the
 repository, but are necessarily materialized on the installed system at
 runtime; see [sops/README.md](../sops/README.md). The installer keeps resumable

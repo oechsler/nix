@@ -452,7 +452,6 @@ override entries with the same StatusNotifierItem ID.
 | -------------------------------------------------- | ----------- | --------------------------- | --------------------------------- |
 | `features.gaming.enable`                           | Steam       | `steam`                     | `steam_tray_mono`                 |
 | `features.apps.enable`                             | Nextcloud   | `Nextcloud`                 | `state-ok`                        |
-| `features.apps.enable`                             | Mumble      | `Mumble`                    | `mumble-indicator`                |
 | `features.apps.enable`                             | Proton Pass | `Proton Pass_status_icon_1` | `dialog-password-panel`           |
 | `features.apps.enable`                             | Vesktop     | `vesktop_status_icon_1`     | `discord-tray`                    |
 | `features.apps.enable` + `features.flatpak.enable` | Fluxer      | `Fluxer_status_icon_1`      | Scaled Fluxer tray logo (`24x24`) |
@@ -897,34 +896,18 @@ Operations features provide declarative access to infrastructure. Profiles,
 clusters, and credentials are separate so the same module can be reused across
 hosts.
 
-| Option                                   | Default       | Description                                                                        |
-| ---------------------------------------- | ------------- | ---------------------------------------------------------------------------------- |
-| `features.ops.enable`                    | `true`        | Infrastructure and operations tools.                                               |
-| `features.ops.pvetui.enable`             | `ops.enable`  | Proxmox VE terminal UI.                                                            |
-| `features.ops.pvetui.profiles`           | `[]`          | Proxmox server profiles.                                                           |
-| `features.ops.pvetui.defaultProfile`     | `""`          | Default Proxmox profile or group.                                                  |
-| `features.ops.pvetui.groups`             | `{}`          | Proxmox profile groups.                                                            |
-| `features.ops.pvetui.profiles.*`         | See module    | Profile fields: `name`, `addr`, `user`, `realm`, `tokenId`, SSH, and TLS settings. |
-| `features.ops.pvetui.groups.*.mode`      | `"aggregate"` | Group mode: `"aggregate"` or `"cluster"`.                                          |
-| `features.ops.kubernetes.enable`         | `ops.enable`  | Kubernetes tools with OIDC support.                                                |
-| `features.ops.kubernetes.clusters`       | `[]`          | Kubernetes cluster definitions.                                                    |
-| `features.ops.kubernetes.clusters.*`     | See module    | Cluster fields: `name`, `server`, `caData`, namespace, user, and OIDC settings.    |
-| `features.ops.kubernetes.defaultContext` | `""`          | Default Kubernetes context.                                                        |
+| Option                                   | Default      | Description                                                                     |
+| ---------------------------------------- | ------------ | ------------------------------------------------------------------------------- |
+| `features.ops.enable`                    | `true`       | Infrastructure and operations tools.                                            |
+| `features.ops.kubernetes.enable`         | `ops.enable` | Kubernetes tools with OIDC support.                                             |
+| `features.ops.kubernetes.clusters`       | `[]`         | Kubernetes cluster definitions.                                                 |
+| `features.ops.kubernetes.clusters.*`     | See module   | Cluster fields: `name`, `server`, `caData`, namespace, user, and OIDC settings. |
+| `features.ops.kubernetes.defaultContext` | `""`         | Default Kubernetes context.                                                     |
 
 ```nix
 features = {
   ops = {
     enable = true;
-    pvetui = {
-      profiles = [
-        {
-          name = "home";
-          addr = "https://proxmox.example.org:8006";
-          groups = [ "home-lab" ];
-        }
-      ];
-      defaultProfile = "home";
-    };
     kubernetes = {
       enable = true;
       clusters = [
@@ -950,21 +933,10 @@ Applications are the highest-level user-facing features. The general switch
 controls the desktop application set; application-specific options are grouped
 under their respective feature.
 
-| Option                                         | Default                   | Description                                                          |
-| ---------------------------------------------- | ------------------------- | -------------------------------------------------------------------- |
-| `features.apps.enable`                         | `true`                    | General desktop applications.                                        |
-| `features.apps.nextcloud.enable`               | `apps.enable`             | Nextcloud desktop client and synchronization.                        |
-| `features.apps.mumble.enable`                  | `true`                    | Install and configure Mumble when `features.apps.enable` is enabled. |
-| `features.apps.mumble.username`                | `user.name`               | Default Mumble username.                                             |
-| `features.apps.mumble.servers`                 | `[]`                      | Favorite servers; `name` defaults to `host`, `port` to `64738`.      |
-| `features.apps.mumble.playMuteCue`             | `false`                   | Play a cue when Mumble is muted or unmuted.                          |
-| `features.apps.mumble.channelExpansionMode`    | `AllChannels`             | Channel expansion mode in the Mumble server tree.                    |
-| `features.apps.mumble.disablePublicServerList` | `true`                    | Disable Mumble's public server list.                                 |
-| `features.apps.mumble.autoConnectToLastServer` | `true`                    | Connect to the last server automatically.                            |
-| `features.apps.mumble.reconnectAutomatically`  | `true`                    | Reconnect after a lost connection.                                   |
-| `features.apps.mumble.hideInTray`              | `true`                    | Keep Mumble in the system tray.                                      |
-| `features.apps.mumble.quitBehavior`            | `"MinimizeWhenConnected"` | Minimize on close while connected; otherwise quit.                   |
-| `features.apps.mumble.serverFilterMode`        | `"ShowAll"`               | Favorite-list filter.                                                |
+| Option                           | Default       | Description                                   |
+| -------------------------------- | ------------- | --------------------------------------------- |
+| `features.apps.enable`           | `true`        | General desktop applications.                 |
+| `features.apps.nextcloud.enable` | `apps.enable` | Nextcloud desktop client and synchronization. |
 
 Fluxer is installed from its official Flatpak when both `features.apps.enable`
 and `features.flatpak.enable` are enabled. It appears as a separate desktop app
@@ -1008,29 +980,6 @@ features = {
 };
 ```
 
-#### Mumble
-
-Mumble favorites are stored in its SQLite database and synchronized during
-Home-Manager activation. The server `name` is optional and defaults to `host`;
-the default port is `64738`. A minimal configuration is:
-
-```nix
-features = {
-  apps = {
-    mumble = {
-      servers = [
-        { host = "mumble.at.oechsler.it"; }
-      ];
-    };
-  };
-};
-```
-
-The default username is `user.name`; hosts can override it. If the optional
-`mumble/certificate` secret exists in SOPS, it is imported automatically.
-
-Set `features.apps.mumble.disablePublicServerList = false` to show the public server list again.
-
 ### Flatpak
 
 Use Flatpak for applications that are unavailable or impractical as Nix
@@ -1041,8 +990,13 @@ packages. Prefer a native Nix package when one provides what you need.
 | `features.flatpak.enable` | `true`  | Enable Flatpak and Flathub. |
 
 The module installs Flatseal, Warehouse, and Fedora Media Writer by default.
-Managed Flatpak applications are checked for updates weekly by a systemd timer,
-so normal Flathub application updates do not require a Nix hash change.
+System-wide Flatpak applications are updated daily by a systemd timer,
+independently of Nix rebuilds. GNOME Software (outside KDE) and Discover (on
+KDE) also provide a graphical way to check for and install updates manually.
+Declared applications are not pinned to specific commits, so updates are not
+reverted on the next NixOS activation.
+To update immediately from a terminal, run `sudo flatpak update --system`; use
+GNOME Software or Discover for manual graphical updates.
 Additional applications can be declared through the underlying nix-flatpak
 interface:
 
@@ -1451,7 +1405,6 @@ The default list is extended by feature toggles:
 
 - `features.apps.enable` adds Proton Pass and Vesktop; with
   `features.flatpak.enable`, it also starts Fluxer at login
-- `features.apps.enable` plus `features.apps.mumble.enable` adds Mumble
 - `features.gaming.enable` adds Steam
 - `features.tailscale.enable` adds Trayscale
 

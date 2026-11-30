@@ -19,10 +19,6 @@
           ${pkgs.coreutils}/bin/rm -f "${config.xdg.configHome}/hypr/hyprland.conf"
         '';
 
-        # Remove a stale Mumble mask before Home Manager owns the user unit.
-        removeLegacyMumbleMask = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
-          ${config.programs.mumble.removeLegacyMask}
-        '';
       };
 
       packages = [

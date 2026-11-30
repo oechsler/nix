@@ -9,7 +9,6 @@
 # - Hyprland: GNOME/GTK utilities
 #
 # Common apps:
-# - Mumble - Voice chat (low-latency)
 # - Vesktop - Discord client
 # - Spotify - Music streaming
 # - Nextcloud - Cloud sync

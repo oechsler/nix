@@ -188,10 +188,10 @@ in
     (lib.mkIf config.features.flatpak.enable {
       services.flatpak = {
         enable = true;
-        update.auto = {
-          enable = true;
-          onCalendar = "weekly";
-        };
+        # nix-flatpak's timer updates only declared packages. The timer below
+        # updates every system installation, including packages added later
+        # through a GUI manager, without reconciling their declarations.
+        update.auto.enable = false;
         remotes = [
           {
             name = "flathub";
@@ -226,55 +226,77 @@ in
 
       # Apply the minimal Qt theme integration after declarative apps exist.
       systemd = {
-        # Path-triggered services must not pull the installer in for its own filesystem changes.
-        services.flatpak-qt-theme = {
-          description = "Apply runtime-specific Flatpak Qt theme overrides";
-          wantedBy = [ "graphical.target" ];
-          after = [ "flatpak-managed-install.service" ];
-          serviceConfig.Type = "oneshot";
-          script = ''
-            FLATPAK="${pkgs.flatpak}/bin/flatpak"
-            if [ -x "$FLATPAK" ]; then
-              ${flatpakQtThemeOverrides}
-            fi
-          '';
-        };
-        paths.flatpak-qt-theme = {
-          description = "Watch system Flatpak installations for theme updates";
-          wantedBy = [ "multi-user.target" ];
-          after = [ "var-lib-flatpak.mount" ];
-          pathConfig = {
-            PathChanged = [
-              "/var/lib/flatpak"
-              "/var/lib/flatpak/app"
-              "/var/lib/flatpak/runtime"
-            ];
-            Unit = "flatpak-qt-theme.service";
+        services = {
+          flatpak-update-all = {
+            description = "Update all system Flatpak applications and runtimes";
+            wants = [ "network-online.target" ];
+            after = [ "network-online.target" ];
+            serviceConfig = {
+              Type = "oneshot";
+              ExecStart = "${pkgs.flatpak}/bin/flatpak update --system --noninteractive";
+            };
+          };
+          flatpak-qt-theme = {
+            description = "Apply runtime-specific Flatpak Qt theme overrides";
+            wantedBy = [ "graphical.target" ];
+            after = [ "flatpak-managed-install.service" ];
+            serviceConfig.Type = "oneshot";
+            script = ''
+              FLATPAK="${pkgs.flatpak}/bin/flatpak"
+              if [ -x "$FLATPAK" ]; then
+                ${flatpakQtThemeOverrides}
+              fi
+            '';
+          };
+          flatpak-watcher = {
+            description = "Notify about system Flatpak installations";
+            wantedBy = [ "graphical.target" ];
+            after = [ "flatpak-managed-install.service" ];
+            serviceConfig.Type = "oneshot";
+            script = ''
+              FLATPAK="${pkgs.flatpak}/bin/flatpak"
+              if [ -x "$FLATPAK" ]; then
+                ${flatpakWatcherScript}
+              fi
+            '';
           };
         };
-        services.flatpak-watcher = {
-          description = "Notify about system Flatpak installations";
-          wantedBy = [ "graphical.target" ];
-          after = [ "flatpak-managed-install.service" ];
-          serviceConfig.Type = "oneshot";
-          script = ''
-            FLATPAK="${pkgs.flatpak}/bin/flatpak"
-            if [ -x "$FLATPAK" ]; then
-              ${flatpakWatcherScript}
-            fi
-          '';
+        timers.flatpak-update-all = {
+          description = "Daily update check for all system Flatpaks";
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnCalendar = "daily";
+            Persistent = true;
+            RandomizedDelaySec = "1h";
+            Unit = "flatpak-update-all.service";
+          };
         };
-        paths.flatpak-watcher = {
-          description = "Watch system Flatpak installations for notifications";
-          wantedBy = [ "multi-user.target" ];
-          after = [ "var-lib-flatpak.mount" ];
-          pathConfig = {
-            PathChanged = [
-              "/var/lib/flatpak"
-              "/var/lib/flatpak/app"
-              "/var/lib/flatpak/runtime"
-            ];
-            Unit = "flatpak-watcher.service";
+        paths = {
+          flatpak-qt-theme = {
+            description = "Watch system Flatpak installations for theme updates";
+            wantedBy = [ "multi-user.target" ];
+            after = [ "var-lib-flatpak.mount" ];
+            pathConfig = {
+              PathChanged = [
+                "/var/lib/flatpak"
+                "/var/lib/flatpak/app"
+                "/var/lib/flatpak/runtime"
+              ];
+              Unit = "flatpak-qt-theme.service";
+            };
+          };
+          flatpak-watcher = {
+            description = "Watch system Flatpak installations for notifications";
+            wantedBy = [ "multi-user.target" ];
+            after = [ "var-lib-flatpak.mount" ];
+            pathConfig = {
+              PathChanged = [
+                "/var/lib/flatpak"
+                "/var/lib/flatpak/app"
+                "/var/lib/flatpak/runtime"
+              ];
+              Unit = "flatpak-watcher.service";
+            };
           };
         };
       };
