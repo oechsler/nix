@@ -45,7 +45,7 @@
 
     # Pinned nixpkgs for the CachyOS kernel — bump together with cachyos-kernel
     # when upgrading the kernel version.
-    nixpkgs-kernel.url = "github:nixos/nixpkgs/3fe6b2e95f7304e16d6637199c6ae3b4382cbf89";
+    nixpkgs-kernel.url = "github:nixos/nixpkgs/7d8de1ad0d6ea99246c8ddbaa88f88c3b38be2a8";
 
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -100,7 +100,7 @@
       # See: github.com/xddxdd/nix-cachyos-kernel (version.json tracks kernel versions)
       # Current: rev c69c33c2 (2026-08-20); kernel version tracked by the input
       # MT7927 (WiFi/BT on samuels-terra) requires kernel 7.2+ — bump when available.
-      url = "github:xddxdd/nix-cachyos-kernel/3084b743b4a3e54840a0ff39ac3c2853ecb87c0c";
+      url = "github:xddxdd/nix-cachyos-kernel/dedfae9f61481793ba3c9bdee5bedcf5ca40402f";
       inputs.nixpkgs.follows = "nixpkgs-kernel";
     };
 
