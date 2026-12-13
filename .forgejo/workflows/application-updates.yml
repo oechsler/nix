@@ -40,19 +40,39 @@ jobs:
 
       - name: Build Spicetify package
         if: steps.update.outputs.changed == 'true'
-        run: >-
-          nix build
-          .#nixosConfigurations.samuels-terra.config.home-manager.users.samuel.programs.spicetify.spicedSpotify
-          --no-link
-          --print-build-logs
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if nix build \
+              .#nixosConfigurations.samuels-terra.config.home-manager.users.samuel.programs.spicetify.spicedSpotify \
+              --no-link \
+              --print-build-logs; then
+              exit 0
+            fi
+            if [[ "$attempt" == 3 ]]; then
+              echo "Spicetify build failed after $attempt attempts" >&2
+              exit 1
+            fi
+            sleep "$((attempt * 15))"
+          done
 
       - name: Build Proton Pass package
         if: steps.update.outputs.changed == 'true'
-        run: >-
-          nix build
-          .#nixosConfigurations.samuels-terra.pkgs.proton-pass
-          --no-link
-          --print-build-logs
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if nix build \
+              .#nixosConfigurations.samuels-terra.pkgs.proton-pass \
+              --no-link \
+              --print-build-logs; then
+              exit 0
+            fi
+            if [[ "$attempt" == 3 ]]; then
+              echo "Proton Pass build failed after $attempt attempts" >&2
+              exit 1
+            fi
+            sleep "$((attempt * 15))"
+          done
 
       - name: Push update branch
         id: push
