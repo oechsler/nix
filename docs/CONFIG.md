@@ -286,17 +286,17 @@ search engine, cookie allowlist, Catppuccin theme and website styles, and Dark
 Reader. Five color-coded containers are available: Blue, Orange, Green, Pink,
 and Purple. New tabs open without a container prompt. The built-in password
 manager is disabled; use Proton Pass to save and autofill passwords. Stylus
-applies managed Catppuccin styles to websites. Fingerprinting protection
-preserves the Catppuccin light/dark preference; Dark Reader handles dark-flavor
-web pages with its own color settings and is disabled for Latte.
+applies managed Catppuccin styles. Dark Reader is excluded on those sites and
+can be given additional exclusions; it is disabled for the Latte flavor.
 
-| Option                                     | Default                       | Description                                                        |
-| ------------------------------------------ | ----------------------------- | ------------------------------------------------------------------ |
-| `features.desktop.browser.enable`          | `true`                        | Enable the managed default browser.                                |
-| `features.desktop.browser.type`            | `"librewolf"`                 | Select `"librewolf"` or `"firefox"`.                               |
-| `features.desktop.browser.newTabPage`      | `https://dash.at.oechsler.it` | URL opened by the managed new-tab extension.                       |
-| `features.desktop.browser.searchEngine`    | `"ddg"`                       | Default browser search engine identifier.                          |
-| `features.desktop.browser.cookieAllowlist` | `[]`                          | Additional sites allowed to keep first-party cookies and sessions. |
+| Option                                          | Default                       | Description                                                        |
+| ----------------------------------------------- | ----------------------------- | ------------------------------------------------------------------ |
+| `features.desktop.browser.enable`               | `true`                        | Enable the managed default browser.                                |
+| `features.desktop.browser.type`                 | `"librewolf"`                 | Select `"librewolf"` or `"firefox"`.                               |
+| `features.desktop.browser.newTabPage`           | `https://dash.at.oechsler.it` | URL opened by the managed new-tab extension.                       |
+| `features.desktop.browser.searchEngine`         | `"ddg"`                       | Default browser search engine identifier.                          |
+| `features.desktop.browser.cookieAllowlist`      | `[]`                          | Additional sites allowed to keep first-party cookies and sessions. |
+| `features.desktop.browser.darkReaderExclusions` | `[]`                          | Additional Dark Reader site patterns to exclude.                   |
 
 ```nix
 features = {
@@ -307,6 +307,7 @@ features = {
       newTabPage = "https://dash.example.com";
       searchEngine = "ddg";
       cookieAllowlist = [ "https://example.org" ];
+      darkReaderExclusions = [ "example.org" ];
     };
   };
 };

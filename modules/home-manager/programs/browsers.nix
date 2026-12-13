@@ -65,14 +65,15 @@ let
   stylusId = firefoxAddons.stylus.addonId;
   catppuccinUserstylesExport = pkgs.fetchurl {
     url = "https://github.com/catppuccin/userstyles/releases/download/all-userstyles-export/import.json";
-    hash = "sha256-TnL8/QQbhH5UWrsNDjX4CeA4rJKyMSN9CAfRB3iWmg0=";
+    hash = "sha256-+T3wPYLa/YMYUfv9lqSh8OFiJ804pUApYsBqZrjuUjM=";
   };
   catppuccinUserstylesLibrary = pkgs.fetchurl {
     url = "https://userstyles.catppuccin.com/lib/std/v1.less";
     hash = "sha256-XK9Oqan7Kz81DNyE3+ryl5sPi/OpvV+EkgL7WuLoGfM=";
   };
   # Inlined from compile-catppuccin-userstyles.js — compiles all Catppuccin
-  # userstyles with the Stylus worker for the configured flavor/accent.
+  # userstyles with the Stylus worker for the configured flavor/accent and
+  # exports their exact URL scopes for Dark Reader exclusions.
   # Note: ''${ escapes Nix interpolation so the literal ${ reaches node.
   compileCatppuccinUserstyles = pkgs.writeText "compile-catppuccin-userstyles.js" ''
     const crypto = require("crypto");
@@ -80,9 +81,11 @@ let
     const path = require("path");
     const vm = require("vm");
 
-    const [stylusDir, exportPath, libraryPath, flavor, accent] = process.argv.slice(2);
+    const [stylusDir, exportPath, libraryPath, flavor, accent, disabledForPath] = process.argv.slice(2);
     const imported = JSON.parse(fs.readFileSync(exportPath, "utf8"));
     const library = fs.readFileSync(libraryPath, "utf8");
+    const darkReaderDisabledFor = new Set();
+    const scopeValues = value => Array.isArray(value) ? value : value ? [value] : [];
     const context = vm.createContext({
       console,
       setTimeout,
@@ -154,12 +157,26 @@ let
           continue;
         }
         if (!style.sections.length) throw new Error(`''${style.name} compiled without sections`);
+        for (const section of style.sections) {
+          for (const domain of scopeValues(section.domains)) darkReaderDisabledFor.add(domain);
+          for (const url of scopeValues(section.urls)) darkReaderDisabledFor.add(url);
+          for (const prefix of scopeValues(section.urlPrefixes)) darkReaderDisabledFor.add(prefix);
+          for (const regexp of scopeValues(section.regexps)) {
+            darkReaderDisabledFor.add(
+              "/" + String(regexp).replace(/\//g, "\\/") + "/",
+            );
+          }
+        }
         style.id = id;
         style._id = uuid(style.usercssData.namespace || style.name);
         style._rev = 1;
         storage[`style-''${id}`] = style;
       }
 
+      fs.writeFileSync(
+        disabledForPath,
+        JSON.stringify([...darkReaderDisabledFor].sort()),
+      );
       process.stdout.write(JSON.stringify(storage));
       process.exit(0);
     })().catch(error => {
@@ -167,8 +184,8 @@ let
       process.exit(1);
     });
   '';
-  catppuccinUserstylesStorage =
-    pkgs.runCommand "catppuccin-userstyles-storage.json"
+  catppuccinUserstylesData =
+    pkgs.runCommand "catppuccin-userstyles-data"
       {
         nativeBuildInputs = [
           pkgs.nodejs
@@ -176,6 +193,7 @@ let
         ];
       }
       ''
+        mkdir -p "$out"
         ${pkgs.coreutils}/bin/mkdir stylus
         ${pkgs.unzip}/bin/unzip -q ${firefoxAddons.stylus}/share/mozilla/extensions/'{ec8030f7-c20a-464f-9b0e-13a3a9e97384}'/${stylusId}.xpi -d stylus
         ${pkgs.nodejs}/bin/node ${compileCatppuccinUserstyles} \
@@ -183,8 +201,15 @@ let
          ${catppuccinUserstylesExport} \
          ${catppuccinUserstylesLibrary} \
          ${config.catppuccin.flavor} \
-         ${config.catppuccin.accent} > "$out"
+         ${config.catppuccin.accent} \
+         "$out/darkreader-disabled-for.json" > "$out/storage.js"
       '';
+  catppuccinUserstylesStorage = "${catppuccinUserstylesData}/storage.js";
+  catppuccinUserstylesDarkReaderDisabledFor = lib.unique (
+    builtins.fromJSON (builtins.readFile "${catppuccinUserstylesData}/darkreader-disabled-for.json")
+    ++ [ "dash.at.oechsler.it" ]
+    ++ features.desktop.browser.darkReaderExclusions
+  );
 in
 {
   #===========================
@@ -275,7 +300,7 @@ in
               # its synchronized settings during startup.
               syncSettings = false;
               detectDarkTheme = true;
-              disabledFor = [ "dash.at.oechsler.it" ];
+              disabledFor = catppuccinUserstylesDarkReaderDisabledFor;
               theme = {
                 mode = 1;
                 engine = "dynamicTheme";

@@ -116,6 +116,11 @@
           default = [ ];
           description = "Additional sites allowed to keep first-party cookies and sessions";
         };
+        darkReaderExclusions = lib.mkOption {
+          type = lib.types.listOf lib.types.str;
+          default = [ ];
+          description = "Additional Dark Reader URL patterns (domains, URLs, or /regex/)";
+        };
       };
     };
 
