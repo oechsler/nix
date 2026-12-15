@@ -9,14 +9,15 @@
 #   g+1-9/0            - Open configured bookmark 1-10
 #   Space+i            - Show help
 #   y / p              - Yank / paste files (y also copies to the system clipboard)
+#   v                  - Enter/leave visual mode to select a range
+#   V                  - Enter visual mode to deselect a range
+#   m                  - Toggle selection of the current file
 #   Space+h/l          - Previous / next tab
 #   Space+H/L          - Move tab left / right
 #   Space+t            - New tab in the current directory
 #   Space+q            - Close tab or quit Yazi
 #   Space+1-9/0        - Switch to tab 1-10
-#   Space+d+m          - Open recycle bin
-#   Space+d+u          - Restore last deleted files
-#   Space+d+U          - Restore files interactively
+#   Space+d            - Open recycle-bin menu
 #   Space+.            - Toggle hidden files
 #   Space+p+m          - Toggle media metadata (when enabled)
 #   Space+p+i          - Toggle media preview image (when enabled)
@@ -285,6 +286,21 @@ in
         staticBookmarkKeymaps
         ++ [
           {
+            on = "v";
+            run = "visual_mode";
+            desc = "Select a range in visual mode";
+          }
+          {
+            on = "V";
+            run = "visual_mode --unset";
+            desc = "Deselect a range in visual mode";
+          }
+          {
+            on = "m";
+            run = "toggle";
+            desc = "Toggle selection of current file";
+          }
+          {
             on = [
               "<Space>"
               "i"
@@ -368,28 +384,9 @@ in
             on = [
               "<Space>"
               "d"
-              "m"
             ];
             run = "plugin recycle-bin";
             desc = "Open recycle bin menu";
-          }
-          {
-            on = [
-              "<Space>"
-              "d"
-              "u"
-            ];
-            run = "plugin restore";
-            desc = "Restore last deleted files";
-          }
-          {
-            on = [
-              "<Space>"
-              "d"
-              "U"
-            ];
-            run = "plugin restore -- --interactive";
-            desc = "Restore deleted files interactively";
           }
           {
             on = [

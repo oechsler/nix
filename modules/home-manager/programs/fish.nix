@@ -40,6 +40,24 @@
     trash-cli
   ];
 
+  systemd.user = lib.mkIf (features.desktop.trashRetentionDays != null) {
+    services.trash-empty = {
+      Unit.Description = "Remove trash items older than the configured retention period";
+      Service = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.trash-cli}/bin/trash-empty ${toString features.desktop.trashRetentionDays}";
+      };
+    };
+    timers.trash-empty = {
+      Unit.Description = "Daily cleanup of expired trash items";
+      Timer = {
+        OnCalendar = "daily";
+        Persistent = true;
+      };
+      Install.WantedBy = [ "timers.target" ];
+    };
+  };
+
   # Fish 4.3 migrates fish_key_bindings away from universal scope. Distrobox can
   # retrigger that migration when it starts fish with the shared host home, so
   # keep fish's generated cleanup declarative instead of letting it rewrite files.

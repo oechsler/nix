@@ -380,9 +380,10 @@ features = {
 `features.desktop.fileManager` selects the primary file manager and keeps the
 desktop shortcuts, MIME associations, and pinned applications consistent.
 
-| Option                         | Default     | Description                                    |
-| ------------------------------ | ----------- | ---------------------------------------------- |
-| `features.desktop.fileManager` | `"default"` | Select the GUI or terminal-based file manager. |
+| Option                                | Default     | Description                                                                          |
+| ------------------------------------- | ----------- | ------------------------------------------------------------------------------------ |
+| `features.desktop.fileManager`        | `"default"` | Select the GUI or terminal-based file manager.                                       |
+| `features.desktop.trashRetentionDays` | `14`        | Automatically remove trash items older than this many days; `null` disables cleanup. |
 
 | Value        | Behavior                                                           |
 | ------------ | ------------------------------------------------------------------ |
@@ -400,6 +401,12 @@ features = {
 Yazi integrations follow the existing feature toggles. Heavy preview
 integrations are enabled only when their corresponding application or
 development feature is enabled.
+
+The user-level `trash-empty` timer runs daily and removes items older than
+`features.desktop.trashRetentionDays`. It runs when the user's systemd
+manager is active; a persistent timer catches up after the next login if the
+scheduled run was missed. The Fish `rm` alias and file managers using the
+freedesktop trash both use the user's trash.
 
 Press `Space` followed by `.` in Yazi to toggle hidden files. The shortcut is
 configured in the Yazi module and is available independently of the preview

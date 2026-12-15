@@ -32,6 +32,11 @@
         default = "default";
         description = "Primary file manager for the desktop environment";
       };
+      trashRetentionDays = lib.mkOption {
+        type = lib.types.nullOr lib.types.ints.positive;
+        default = 14;
+        description = "How many days files remain in the user's trash before automatic removal; null disables automatic cleanup.";
+      };
       tray.icons = lib.mkOption {
         type = lib.types.attrsOf lib.types.str;
         default = { };
@@ -124,30 +129,32 @@
       };
     };
 
-    fileManager.bookmarks = lib.mkOption {
-      type = lib.types.nullOr (
-        lib.types.listOf (
-          lib.types.submodule {
-            options = {
-              name = lib.mkOption {
-                type = lib.types.str;
-                description = "Display name";
+    fileManager = {
+      bookmarks = lib.mkOption {
+        type = lib.types.nullOr (
+          lib.types.listOf (
+            lib.types.submodule {
+              options = {
+                name = lib.mkOption {
+                  type = lib.types.str;
+                  description = "Display name";
+                };
+                path = lib.mkOption {
+                  type = lib.types.str;
+                  description = "Absolute path";
+                };
+                icon = lib.mkOption {
+                  type = lib.types.str;
+                  default = "folder";
+                  description = "Icon name";
+                };
               };
-              path = lib.mkOption {
-                type = lib.types.str;
-                description = "Absolute path";
-              };
-              icon = lib.mkOption {
-                type = lib.types.str;
-                default = "folder";
-                description = "Icon name";
-              };
-            };
-          }
-        )
-      );
-      default = null;
-      description = "File manager sidebar bookmarks (used by Nautilus and Dolphin).";
+            }
+          )
+        );
+        default = null;
+        description = "File manager sidebar bookmarks (used by Nautilus and Dolphin).";
+      };
     };
   };
 }
