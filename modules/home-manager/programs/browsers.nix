@@ -65,7 +65,7 @@ let
   stylusId = firefoxAddons.stylus.addonId;
   catppuccinUserstylesExport = pkgs.fetchurl {
     url = "https://github.com/catppuccin/userstyles/releases/download/all-userstyles-export/import.json";
-    hash = "sha256-+T3wPYLa/YMYUfv9lqSh8OFiJ804pUApYsBqZrjuUjM=";
+    hash = "sha256-rilJnDgMxMHsJ4PHh8Q42cUIW+wAx+jAjLow8hLCeiA=";
   };
   catppuccinUserstylesLibrary = pkgs.fetchurl {
     url = "https://userstyles.catppuccin.com/lib/std/v1.less";

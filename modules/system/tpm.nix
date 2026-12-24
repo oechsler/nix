@@ -176,7 +176,10 @@ in
 {
   config =
     lib.mkIf
-      (config.boot.initrd.luks.devices != { } && config.features.encryption.unlockMethod == "tpm2")
+      (
+        lib.attrNames config.boot.initrd.luks.devices != [ ]
+        && config.features.encryption.unlockMethod == "tpm2"
+      )
       {
         environment.systemPackages = [ tpm-luks-init ];
       };
