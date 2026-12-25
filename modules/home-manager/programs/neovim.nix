@@ -124,6 +124,7 @@ in
         plugin = catppuccin-nvim;
         type = "lua";
       }
+      transparent-nvim
 
       # UI
       lualine-nvim
@@ -201,6 +202,9 @@ in
         })
         vim.cmd.colorscheme("catppuccin")
       end
+
+      require("transparent").setup({})
+      vim.cmd("TransparentEnable")
 
       vim.g.mapleader = " "
       vim.g.maplocalleader = " "
