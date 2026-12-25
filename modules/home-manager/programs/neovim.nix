@@ -203,8 +203,8 @@ in
         vim.cmd.colorscheme("catppuccin")
       end
 
+      vim.g.transparent_enabled = true
       require("transparent").setup({})
-      vim.cmd("TransparentEnable")
 
       vim.g.mapleader = " "
       vim.g.maplocalleader = " "
