@@ -794,8 +794,9 @@ Neovim is the default terminal editor with completion, diagnostics, LSP
 navigation, syntax highlighting, and format-on-save. JetBrains IDEs and DBeaver
 are optional GUI tools; GoLand and RustRover are selected by default.
 The Neovim file explorer follows Vim navigation: `j`/`k` move down/up, `l`
-opens a file or expands a directory, and `h` moves to the parent or closes an
-expanded directory.
+enters a selected directory, and `h` returns to its parent. `Enter` opens a
+file or expands a directory; `Backspace` closes a directory. Changing directory
+also updates Neovim's working directory.
 
 | Option                           | Default                    | Description                                             |
 | -------------------------------- | -------------------------- | ------------------------------------------------------- |
@@ -843,6 +844,7 @@ or expand, and `h` to go to the parent or close an expanded directory.
 | `<leader>gb` / `<leader>gp`   | Toggle Git blame / preview the current hunk.                |
 | `<leader>gr` / `<leader>gs`   | Reset / stage the current Git hunk.                         |
 | `<leader>e`                   | Focus the file explorer.                                    |
+| `Enter` / `Backspace`         | Open/expand the selected node / close a directory.          |
 | `s` / `S`                     | Flash jump / Flash Treesitter jump.                         |
 | `<leader>h/j/k/l`             | Focus the left/down/up/right split.                         |
 | `<leader>Enter` / `<leader>-` | Create a vertical / horizontal split.                       |

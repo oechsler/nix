@@ -32,7 +32,8 @@
 #   <leader>fs           - Search and replace (visual selection supported)
 #   <leader>gb/gp        - Toggle Git blame / preview hunk
 #   <leader>gr/gs        - Reset / stage hunk
-#   <leader>e            - Focus file explorer (j/k move, l open, h parent/close)
+#   <leader>e            - Focus file explorer (j/k move, h/l change directory)
+#   Explorer Enter/BS    - Open/expand node / close directory
 #   s / S                - Flash jump / Flash Treesitter
 #   <leader>h/j/k/l      - Focus split left/down/up/right
 #   <leader>Enter/-      - Vertical / horizontal split
@@ -365,11 +366,18 @@ in
             api.map.on_attach.default(bufnr)
 
             local opts = { buffer = bufnr, noremap = true, silent = true, nowait = true }
-            vim.keymap.set("n", "h", api.node.navigate.parent_close, vim.tbl_extend("force", opts, {
-              desc = "nvim-tree: Parent or close directory",
+            vim.keymap.set("n", "h", api.tree.change_root_to_parent, vim.tbl_extend("force", opts, {
+              desc = "nvim-tree: Go to parent directory",
             }))
-            vim.keymap.set("n", "l", api.node.open.edit, vim.tbl_extend("force", opts, {
-              desc = "nvim-tree: Open or expand",
+            vim.keymap.set("n", "l", function()
+              local node = api.tree.get_node_under_cursor()
+              if node and node.type == "directory" then
+                api.tree.change_root_to_node(node)
+              elseif node then
+                api.node.open.edit(node)
+              end
+            end, vim.tbl_extend("force", opts, {
+              desc = "nvim-tree: Enter directory or open file",
             }))
           end,
           -- Disabled: btrfs + libuv causes ENOSPC on fs_event watchers
