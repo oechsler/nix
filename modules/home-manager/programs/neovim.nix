@@ -384,7 +384,10 @@ in
           filesystem_watchers = { enable = false },
         sync_root_with_cwd = true,
         reload_on_bufenter = true,
-        view = { adaptive_size = false },
+        view = {
+          adaptive_size = false,
+          preserve_window_proportions = true,
+        },
       })
 
       require("telescope").setup({ extensions = { fzf = {} } })
