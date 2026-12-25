@@ -32,7 +32,7 @@
 #   <leader>fs           - Search and replace (visual selection supported)
 #   <leader>gb/gp        - Toggle Git blame / preview hunk
 #   <leader>gr/gs        - Reset / stage hunk
-#   <leader>e            - Focus file explorer
+#   <leader>e            - Focus file explorer (j/k move, l open, h parent/close)
 #   s / S                - Flash jump / Flash Treesitter
 #   <leader>h/j/k/l      - Focus split left/down/up/right
 #   <leader>Enter/-      - Vertical / horizontal split
@@ -131,6 +131,7 @@ in
       bufferline-nvim
       indent-blankline-nvim
       nvim-web-devicons
+      alpha-nvim
       noice-nvim
       nui-nvim
       nvim-notify
@@ -283,7 +284,7 @@ in
             theme = custom_theme,
             section_separators = { left = "", right = "" },
             component_separators = { left = "", right = "" },
-            disabled_filetypes = { statusline = { "alpha", "dashboard", "neo-tree" } },
+            disabled_filetypes = { statusline = { "neo-tree" } },
           },
           sections = {
             lualine_a = { "mode" },
@@ -359,6 +360,18 @@ in
       -- Navigation
       --------------------------------------------------------
         require("nvim-tree").setup({
+          on_attach = function(bufnr)
+            local api = require("nvim-tree.api")
+            api.map.on_attach.default(bufnr)
+
+            local opts = { buffer = bufnr, noremap = true, silent = true, nowait = true }
+            vim.keymap.set("n", "h", api.node.navigate.parent_close, vim.tbl_extend("force", opts, {
+              desc = "nvim-tree: Parent or close directory",
+            }))
+            vim.keymap.set("n", "l", api.node.open.edit, vim.tbl_extend("force", opts, {
+              desc = "nvim-tree: Open or expand",
+            }))
+          end,
           -- Disabled: btrfs + libuv causes ENOSPC on fs_event watchers
           filesystem_watchers = { enable = false },
         sync_root_with_cwd = true,
@@ -369,6 +382,43 @@ in
       require("telescope").setup({ extensions = { fzf = {} } })
       pcall(require("telescope").load_extension, "fzf")
 
+      do
+        local dashboard = require("alpha.themes.dashboard")
+        dashboard.section.header.opts.hl = "AlphaHeader"
+        dashboard.section.buttons.val = {
+          dashboard.button("f", "Find file", "<cmd>Telescope find_files<CR>"),
+          dashboard.button("r", "Recent files", "<cmd>Telescope oldfiles<CR>"),
+          dashboard.button("g", "Search text", "<cmd>Telescope live_grep<CR>"),
+          dashboard.button("n", "New file", "<cmd>ene<CR>"),
+          dashboard.button("q", "Quit", "<cmd>qa<CR>"),
+        }
+        for _, button in ipairs(dashboard.section.buttons.val) do
+          button.opts.hl = "AlphaButton"
+          button.opts.hl_shortcut = "AlphaShortcut"
+        end
+
+        local palette = require("catppuccin.palettes").get_palette()
+        vim.api.nvim_set_hl(0, "AlphaHeader", {
+          fg = palette.${theme.catppuccin.accent},
+          bg = "NONE",
+          bold = true,
+        })
+        vim.api.nvim_set_hl(0, "AlphaButton", { fg = palette.text, bg = "NONE" })
+        vim.api.nvim_set_hl(0, "AlphaShortcut", { fg = palette.mauve, bg = "NONE", bold = true })
+        dashboard.config.layout = {
+          {
+            type = "group",
+            val = {
+              dashboard.section.header,
+              { type = "padding", val = 2 },
+              dashboard.section.buttons,
+            },
+            opts = { position = "v_center" },
+          },
+        }
+        require("alpha").setup(dashboard.config)
+      end
+
       require("flash").setup()
 
       --------------------------------------------------------
@@ -376,6 +426,14 @@ in
       --------------------------------------------------------
       vim.api.nvim_create_autocmd("FileType", {
         callback = function(args)
+          if vim.bo[args.buf].filetype == "alpha" then
+            vim.opt_local.cursorline = false
+            vim.opt_local.number = false
+            vim.opt_local.relativenumber = false
+            vim.opt_local.signcolumn = "no"
+            vim.opt_local.list = false
+            vim.opt_local.fillchars = { eob = " " }
+          end
           pcall(vim.treesitter.start)
           if vim.bo[args.buf].filetype == "markdown" then
             vim.keymap.set("n", "<leader>mp", "<cmd>MarkdownPreviewToggle<cr>", {

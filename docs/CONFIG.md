@@ -793,6 +793,9 @@ formatters for:
 Neovim is the default terminal editor with completion, diagnostics, LSP
 navigation, syntax highlighting, and format-on-save. JetBrains IDEs and DBeaver
 are optional GUI tools; GoLand and RustRover are selected by default.
+The Neovim file explorer follows Vim navigation: `j`/`k` move down/up, `l`
+opens a file or expands a directory, and `h` moves to the parent or closes an
+expanded directory.
 
 | Option                           | Default                    | Description                                             |
 | -------------------------------- | -------------------------- | ------------------------------------------------------- |
@@ -821,6 +824,48 @@ Available language names are `c`, `cmake`, `css`, `docker`, `go`, `html`, `java`
 `scss`, `shell`, `sql`, `terraform`, `toml`, `typescript`, and `yaml`. The list
 is an allowlist: languages not listed are not installed or configured in Neovim
 or selected for OpenCode's automatic formatters.
+
+#### Neovim Keybindings
+
+The leader key is `Space`. The file explorer uses `j`/`k` to move, `l` to open
+or expand, and `h` to go to the parent or close an expanded directory.
+
+| Keys                          | Action                                                      |
+| ----------------------------- | ----------------------------------------------------------- |
+| `Esc`                         | Clear search highlights.                                    |
+| `Esc`, `Esc` in terminal      | Exit terminal mode.                                         |
+| `<leader>ff` / `<leader>fg`   | Find files / search text across files.                      |
+| `<leader>fb` / `<leader>fh`   | List buffers / search help.                                 |
+| `<leader>fd` / `<leader>fr`   | Show diagnostics / resume Telescope search.                 |
+| `<leader>f.` / `<leader>ft`   | Recent files / TODO comments.                               |
+| `<leader>/`                   | Search in the current buffer.                               |
+| `<leader>fs`                  | Search and replace (also works on a visual selection).      |
+| `<leader>gb` / `<leader>gp`   | Toggle Git blame / preview the current hunk.                |
+| `<leader>gr` / `<leader>gs`   | Reset / stage the current Git hunk.                         |
+| `<leader>e`                   | Focus the file explorer.                                    |
+| `s` / `S`                     | Flash jump / Flash Treesitter jump.                         |
+| `<leader>h/j/k/l`             | Focus the left/down/up/right split.                         |
+| `<leader>Enter` / `<leader>-` | Create a vertical / horizontal split.                       |
+| `<leader>q` / `<leader>z`     | Close the current split / keep only the current split.      |
+| `Ctrl+h/j/k/l`                | Resize the current split.                                   |
+| `<leader>1`–`<leader>9`       | Switch to buffer 1–9.                                       |
+| `<leader>t` / `<leader>w`     | Create / close a buffer.                                    |
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Switch to the next / previous buffer.                       |
+| `Alt+Left` / `Alt+Right`      | Move the current buffer left / right.                       |
+| `<leader>bp` / `<leader>bc`   | Pick a buffer / pick a buffer to close.                     |
+| `<leader>cf`                  | Format the current buffer.                                  |
+| `<leader>mp`                  | Toggle Markdown preview (Markdown buffers only).            |
+| `<leader>ot`                  | Toggle the OpenCode panel.                                  |
+| `<leader>oa` / `<leader>os`   | Ask OpenCode about `@this` / select OpenCode.               |
+| `<leader>of/or/oi`            | Ask OpenCode to fix diagnostics / review / implement.       |
+| `<leader>op`                  | Select an OpenCode prompt.                                  |
+| `<leader>on` / `<leader>ou`   | Start a new OpenCode session / undo its last change.        |
+| `go` / `goo`                  | Send the selected object / current line to OpenCode.        |
+| `Ctrl+Shift+U/D`              | Scroll the OpenCode session up / down.                      |
+| `gd/gD/gr/gi`                 | LSP definition / declaration / references / implementation. |
+| `K`                           | Show LSP hover documentation.                               |
+| `<leader>ca` / `<leader>rn`   | LSP code action / rename.                                   |
+| `<leader>ds`                  | Show LSP document symbols.                                  |
 
 #### JetBrains IDEs
 
