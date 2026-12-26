@@ -326,9 +326,9 @@ in
             warning = 30;
             critical = 15;
           };
-          format = "{icon}  {capacity}%";
-          format-charging = "<span size='large'>󰂄</span>  {capacity}%";
-          format-plugged = "<span size='large'>󰚥</span>  {capacity}%";
+          format = "{icon}  <span rise='1500'>{capacity}%</span>";
+          format-charging = "<span size='large'>󰂄</span>  <span rise='1500'>{capacity}%</span>";
+          format-plugged = "<span size='large'>󰚥</span>  <span rise='1500'>{capacity}%</span>";
           format-icons = [
             "<span size='large'>󰂎</span>"
             "<span size='large'>󰁺</span>"
@@ -345,7 +345,7 @@ in
         };
 
         "clock" = {
-          format = "{:L%a. %H:%M}";
+          format = "<span rise='1500'>{:L%a. %H:%M}</span>";
           locale = locale.language;
           tooltip = false;
         };
