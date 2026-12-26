@@ -92,8 +92,6 @@ window#waybar {
 #workspaces button.active {
   background-color: alpha(@blue, selected_alpha);
   color: papirus_text;
-  border-radius: window_radius;
-  box-shadow: 0 0 0.6em alpha(@blue, highlight_alpha);
 }
 
 /* Window title */
