@@ -287,8 +287,8 @@ in
         };
 
         "pulseaudio" = {
-          format = "{icon}  <span rise='1500'>{volume:3}%</span>";
-          format-muted = "<span size='large'>󰝟</span>  <span rise='1500'>${i18n.translate "Muted" "Stumm"}</span>";
+          format = "{icon}  <span rise='1000'>{volume:3}%</span>";
+          format-muted = "<span size='large'>󰝟</span>  <span rise='1000'>${i18n.translate "Muted" "Stumm"}</span>";
           format-icons = {
             default = [
               "<span size='large'>󰕿</span>"
@@ -326,9 +326,9 @@ in
             warning = 30;
             critical = 15;
           };
-          format = "{icon}  <span rise='1500'>{capacity}%</span>";
-          format-charging = "<span size='large'>󰂄</span>  <span rise='1500'>{capacity}%</span>";
-          format-plugged = "<span size='large'>󰚥</span>  <span rise='1500'>{capacity}%</span>";
+          format = "{icon}  <span rise='1000'>{capacity}%</span>";
+          format-charging = "<span size='large'>󰂄</span>  <span rise='1000'>{capacity}%</span>";
+          format-plugged = "<span size='large'>󰚥</span>  <span rise='1000'>{capacity}%</span>";
           format-icons = [
             "<span size='large'>󰂎</span>"
             "<span size='large'>󰁺</span>"
@@ -345,7 +345,7 @@ in
         };
 
         "clock" = {
-          format = "<span rise='1500'>{:L%a. %H:%M}</span>";
+          format = "<span rise='1000'>{:L%a. %H:%M}</span>";
           locale = locale.language;
           tooltip = false;
         };
