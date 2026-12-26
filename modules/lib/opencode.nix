@@ -137,62 +137,6 @@ in
     options = modelOptions;
   };
 
-  llamaType = lib.types.submodule {
-    options = modelOptions // {
-      source = lib.mkOption {
-        type = lib.types.submodule {
-          options = {
-            repo = lib.mkOption {
-              type = lib.types.str;
-              description = "Hugging Face repository containing the GGUF file.";
-            };
-            file = lib.mkOption {
-              type = lib.types.str;
-              description = "GGUF filename in the repository.";
-            };
-            revision = lib.mkOption {
-              type = lib.types.str;
-              default = "main";
-              description = "Hugging Face branch, tag, or commit.";
-            };
-            sha256 = lib.mkOption {
-              type = lib.types.strMatching "[0-9a-fA-F]{64}";
-              description = "Expected SHA256 of the GGUF file.";
-            };
-            mmproj = lib.mkOption {
-              type = lib.types.nullOr (
-                lib.types.submodule {
-                  options = {
-                    repo = lib.mkOption {
-                      type = lib.types.str;
-                      description = "Hugging Face repository containing the multimodal projector.";
-                    };
-                    file = lib.mkOption {
-                      type = lib.types.str;
-                      description = "Projector GGUF filename in the repository.";
-                    };
-                    revision = lib.mkOption {
-                      type = lib.types.str;
-                      default = "main";
-                      description = "Hugging Face branch, tag, or commit for the projector.";
-                    };
-                    sha256 = lib.mkOption {
-                      type = lib.types.strMatching "[0-9a-fA-F]{64}";
-                      description = "Expected SHA256 of the projector GGUF file.";
-                    };
-                  };
-                }
-              );
-              default = null;
-              description = "Optional hash-pinned llama.cpp multimodal projector GGUF.";
-            };
-          };
-        };
-        description = "Hash-pinned declarative GGUF source.";
-      };
-    };
-  };
-
   toOpenCode =
     modelName: model:
     let

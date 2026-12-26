@@ -528,110 +528,9 @@ features = {
 
 ### LLM
 
-The LLM feature is disabled by default. Enable it when the host should provide a
-local AI service:
-
-```nix
-features.llm.enable = true;
-```
-
-| Backend   | Choose it when                        |
-| --------- | ------------------------------------- |
-| Ollama    | You want the simplest local setup.    |
-| llama.cpp | You need explicit local file control. |
-| Both      | You intentionally need both services. |
-
-Both backends use the same GPU and system memory. Running both is usually not
-useful on a small or unified-memory system.
-
-Models can declare optional `inputModalities` and `outputModalities` lists using
-`text`, `image`, `audio`, `video`, or `pdf`. This metadata is passed to OpenCode
-so it knows what a model can accept or produce; it does not add support that the
-model or backend lacks.
-
-#### Ollama
-
-Ollama manages its local service data for you. Use the options below when you
-need to change its availability, network access, or conversation length.
-
-| Option                            | Default | Description                             |
-| --------------------------------- | ------- | --------------------------------------- |
-| `features.llm.ollama.enable`      | `true`  | Start Ollama.                           |
-| `features.llm.ollama.server`      | `false` | Allow access from other machines.       |
-| `features.llm.ollama.context`     | `32768` | Default conversation context in tokens. |
-| `features.llm.ollama.unloadAfter` | `"5m"`  | Unload inactive models after this time. |
-
-```nix
-features.llm = {
-  enable = true;
-  ollama = {
-    context = 32768;
-    unloadAfter = "5m";
-  };
-};
-```
-
-Declare each Ollama model's supported media so OpenCode can route image or other
-media inputs correctly:
-
-```nix
-features.llm.ollama.models."gemma3:12b" = {
-  name = "Gemma 3 12B";
-  inputModalities = [ "text" "image" ];
-};
-```
-
-The model must support the declared modality; metadata does not add capabilities
-to a text-only model.
-
-Set `server = true` only when another machine needs access. Ollama then listens
-on port `11434` without authentication. Use a trusted network or an authenticated
-HTTPS gateway.
-
-#### llama.cpp
-
-Use llama.cpp when the host should manage its local inference files
-declaratively. Files are fetched during the system build instead of being
-downloaded by the running service.
-
-| Option                          | Default                              | Description                             |
-| ------------------------------- | ------------------------------------ | --------------------------------------- |
-| `features.llm.llamaCpp.enable`  | `false`                              | Start llama.cpp.                        |
-| `features.llm.llamaCpp.backend` | `"vulkan"` on AMD, otherwise `"cpu"` | Select the compute backend.             |
-| `features.llm.llamaCpp.server`  | `false`                              | Allow access from other machines.       |
-| `features.llm.llamaCpp.port`    | `8080`                               | API port.                               |
-| `features.llm.llamaCpp.context` | `32768`                              | Default conversation context in tokens. |
-| `features.llm.llamaCpp.output`  | `16384`                              | Maximum response length in tokens.      |
-
-Keep `server = false` unless another machine needs access. When remote access is
-enabled, the service has no built-in authentication and should only be exposed
-to a trusted network.
-
-For multimodal GGUFs, set `inputModalities` on the model. If the model needs a
-separate projector, add a hash-pinned `source.mmproj` with its Hugging Face
-`repo`, `file`, `revision`, and `sha256`; the generated llama.cpp preset loads
-it with that model. Declare only modalities supported by both the model and the
-backend. Metadata informs OpenCode's model capabilities; it does not enable
-backend features that are unavailable for that model or input format. Large
-projectors and long contexts also consume additional system or GPU memory.
-
-For a host that intentionally uses both backends, enable both child options:
-
-```nix
-features.llm = {
-  enable = true;
-  ollama.enable = true;
-  llamaCpp.enable = true;
-};
-```
-
-This is useful for comparison or migration, but both backends consume resources
-independently and may compete for the same memory and accelerator.
-
 #### OpenCode
 
-OpenCode is the client component in the LLM feature group. It can run without
-development toolchains or a locally hosted inference backend; it includes model
+OpenCode is the AI client in the LLM feature group. It includes cloud model
 providers, MCP integrations, agents, and optional formatters. Its default model
 is `openai/gpt-6-luna`. The standard OpenAI provider also exposes
 `gpt-6.1-terra` and `gpt-6.1-sol`. The generated server configuration uses
@@ -657,7 +556,7 @@ features = {
   dev.enable = false;
   llm.opencode = {
     enable = true;
-    defaultModel = "llama-cpp/example-model";
+    defaultModel = "openai/gpt-6-luna";
     server = {
       enable = true;
       remote = true;
@@ -666,8 +565,7 @@ features = {
 };
 ```
 
-`features.llm.enable` controls local inference backends; OpenCode itself can be
-enabled independently with `features.llm.opencode.enable`. When
+OpenCode can be enabled independently with `features.llm.opencode.enable`. When
 `features.dev.enable` is false, OpenCode does not add the language-based default
 formatter set. Custom formatters can still be configured explicitly under
 `features.llm.opencode.formatter`.
@@ -693,30 +591,24 @@ Links expire after five minutes; authenticated browser/app sessions last up to
 sessions. The server options do not manage that password or automatically
 revoke pairings.
 
-Each enabled local backend contributes a provider. Select an entry with
-`provider/name`:
-
-```nix
-features.llm.opencode.defaultModel = "ollama/example-model:latest";
-```
-
 The generated OpenCode V2 model filter disables discovered models not declared
 in Nix for configured providers. This compensates for OpenCode V2 currently
 ignoring the legacy provider `whitelist` and `blacklist` fields. It filters the
 model catalog; it is not a security boundary against a project or other config
 that explicitly enables additional models. Provider-supported variants remain
 settings on the same model, not separate models or server instances; selecting
-one does not reload llama.cpp or change the provider.
+one does not reload a service or change the provider.
 
-Remote providers are configured separately. They need their own endpoint, model
-list, and credentials, and do not add models to local backends:
+Additional cloud providers can be configured explicitly. They need their own
+endpoint, model list, and credentials; the built-in OpenAI provider remains
+available by default:
 
 ```nix
-features.llm.opencode.provider."ollama-remote" = {
-  name = "Ollama (Remote)";
+features.llm.opencode.provider."compatible-cloud" = {
+  name = "Compatible Cloud Provider";
   package = "@ai-sdk/openai-compatible";
-  baseURL = "https://ollama.example.com/v1";
-  apiKeySecret = "opencode/provider/ollama-remote/api-key";
+  baseURL = "https://api.example.com/v1";
+  apiKeySecret = "opencode/provider/compatible-cloud/api-key";
   models."example-model" = {
     name = "Example Model";
     context = 32768;
@@ -733,10 +625,8 @@ languages selected by `features.dev.languages`; custom formatters and overrides
 belong under `features.llm.opencode.formatter`. Use project lint, type-check, or
 compiler commands through the agent workflow for diagnostics and validation.
 
-Local and remote providers can be used together. Enable the relevant backend on
-the host that provides it.
-Both APIs have no authentication, so use a trusted network or an authenticated
-HTTPS gateway.
+Cloud providers can be used together. Protect API credentials with SOPS secrets
+and review each provider's endpoint and authentication requirements.
 
 The standard `openai` provider is included with its declared model list by
 default. Disable it for a host with
@@ -793,10 +683,11 @@ formatters for:
 Neovim is the default terminal editor with completion, diagnostics, LSP
 navigation, syntax highlighting, and format-on-save. JetBrains IDEs and DBeaver
 are optional GUI tools; GoLand and RustRover are selected by default.
-The Neovim file explorer follows Vim navigation: `j`/`k` move down/up, `l`
-enters a selected directory, and `h` returns to its parent. `Enter` opens a
-file or expands a directory; `Backspace` closes a directory. Changing directory
-also updates Neovim's working directory.
+The Neovim file explorer uses `j`/`k` to move, `h` to move to the parent
+directory, and `l` to enter the selected directory or open a file. Enter opens
+or expands a node and Backspace closes a directory. Explorer directory changes
+also update Neovim's working directory. `<leader>e` toggles the explorer; `a`,
+`r`, and `d` create, rename, and delete files or directories.
 
 | Option                           | Default                    | Description                                             |
 | -------------------------------- | -------------------------- | ------------------------------------------------------- |
@@ -843,9 +734,11 @@ or expand, and `h` to go to the parent or close an expanded directory.
 | `<leader>fs`                  | Search and replace (also works on a visual selection).      |
 | `<leader>gb` / `<leader>gp`   | Toggle Git blame / preview the current hunk.                |
 | `<leader>gr` / `<leader>gs`   | Reset / stage the current Git hunk.                         |
-| `<leader>e`                   | Focus the file explorer.                                    |
+| `<leader>e`                   | Toggle the file explorer.                                   |
+| `h` / `l`                     | Move to parent / enter directory or open file.              |
 | `Enter` / `Backspace`         | Open/expand the selected node / close a directory.          |
-| `s` / `S`                     | Flash jump / Flash Treesitter jump.                         |
+| `a` / `r` / `d`               | Create / rename / delete a file or directory in the tree.   |
+| `<leader>sj` / `<leader>sT`   | Flash jump / Flash Treesitter jump.                         |
 | `<leader>h/j/k/l`             | Focus the left/down/up/right split.                         |
 | `<leader>Enter` / `<leader>-` | Create a vertical / horizontal split.                       |
 | `<leader>q` / `<leader>z`     | Close the current split / keep only the current split.      |
@@ -857,17 +750,18 @@ or expand, and `h` to go to the parent or close an expanded directory.
 | `<leader>bp` / `<leader>bc`   | Pick a buffer / pick a buffer to close.                     |
 | `<leader>cf`                  | Format the current buffer.                                  |
 | `<leader>mp`                  | Toggle Markdown preview (Markdown buffers only).            |
-| `<leader>ot`                  | Toggle the OpenCode panel.                                  |
-| `<leader>oa` / `<leader>os`   | Ask OpenCode about `@this` / select OpenCode.               |
-| `<leader>of/or/oi`            | Ask OpenCode to fix diagnostics / review / implement.       |
-| `<leader>op`                  | Select an OpenCode prompt.                                  |
-| `<leader>on` / `<leader>ou`   | Start a new OpenCode session / undo its last change.        |
-| `go` / `goo`                  | Send the selected object / current line to OpenCode.        |
-| `Ctrl+Shift+U/D`              | Scroll the OpenCode session up / down.                      |
+| `<leader>om`                  | Mention the current file to OpenCode.                       |
+| `go` / `goo`                  | Mention a motion or the current line to OpenCode.           |
 | `gd/gD/gr/gi`                 | LSP definition / declaration / references / implementation. |
 | `K`                           | Show LSP hover documentation.                               |
 | `<leader>ca` / `<leader>rn`   | LSP code action / rename.                                   |
 | `<leader>ds`                  | Show LSP document symbols.                                  |
+
+OpenCode runs separately from Neovim. Start it manually in Kitty with
+`opencode mini` in the project directory. Neovim does not start OpenCode;
+`<leader>om`, `go{motion}`, and `goo` send file or line references to the
+running OpenCode TUI. Save buffers before mentioning them. Mentions are
+broadcast to all OpenCode TUIs connected to the same project.
 
 #### JetBrains IDEs
 
@@ -1238,7 +1132,7 @@ sessions.
 | `theme.spacing.workspace`                | `1`                  | Vertical inset for compact workspace buttons.                                                                                                                                        |
 | `theme.spacing.workspaceHorizontal`      | `1.5`                | Horizontal inset for compact workspace buttons.                                                                                                                                      |
 | `theme.spacing.compact`                  | `4`                  | Compact spacing for icons and small controls.                                                                                                                                        |
-| `theme.spacing.control`                  | `8`                  | Spacing inside controls and list elements.                                                                                                                                           |
+| `theme.spacing.control`                  | `8`                  | Spacing inside controls, list elements, and Kitty's terminal content margin.                                                                                                         |
 | `theme.spacing.module`                   | `10`                 | Outer spacing for standalone bar modules.                                                                                                                                            |
 | `theme.spacing.content`                  | `16`                 | Spacing between content groups.                                                                                                                                                      |
 | `theme.spacing.panel`                    | `18`                 | Padding for standalone panels and overlays.                                                                                                                                          |

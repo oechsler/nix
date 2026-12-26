@@ -13,7 +13,6 @@
 #
 # Local Hosts:
 # - samuels-razer: Razer Blade Stealth 13 2018 (i7-8550U, Intel UHD 620)
-# - samuels-ser9: Beelink SER9 Mini PC (Ryzen AI 9 HX 370, Radeon 890M)
 # - samuels-terra: Desktop workstation (2x 1440p, Ryzen 9 9950X3D2, RX 9070 XT)
 #
 # Key inputs:

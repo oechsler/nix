@@ -5,7 +5,7 @@
 # Features:
 # - Catppuccin theme (via catppuccin.kitty)
 # - Monospace font from theme
-# - Window padding matching theme gaps
+# - Window padding using shared compact control spacing
 # - No close confirmation
 # - Fixed window size for non-Hyprland WMs (96x22 characters)
 #
@@ -106,7 +106,7 @@ in
           size = fonts.terminal.size;
         };
         settings = {
-          window_padding_width = theme.gaps.outer;
+          window_padding_width = theme.spacing.control;
           confirm_os_window_close = 0;
           background_opacity = if features.desktop.wm == "kde" then "1.0" else "0.92";
           remember_window_size = "no";

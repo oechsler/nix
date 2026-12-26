@@ -248,7 +248,6 @@ Feature-dependent state:
 - `/etc/libvirt` and `/var/lib/libvirt` (virtual machines)
 - `/var/lib/flatpak` (Flatpak)
 - `/var/lib/iwd` (WiFi)
-- `/var/lib/ollama` (Ollama models and server state, when enabled)
 - `/var/lib/pam-lldap` (LDAP authentication)
 - `/var/lib/sbctl` (Secure Boot)
 - `/var/lib/tailscale` (Tailscale)

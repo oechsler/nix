@@ -77,7 +77,7 @@ changing this area.
 
 ## Hosts And State
 
-The current hosts are `samuels-terra`, `samuels-ser9`, and `samuels-razer`.
+The current hosts are `samuels-terra` and `samuels-razer`.
 The flake discovers new hosts automatically when a directory contains
 `configuration.nix`. Host files should primarily describe hardware, device
 IDs, intentional feature selections, display/layout values, and genuine

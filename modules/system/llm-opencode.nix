@@ -217,13 +217,6 @@ in
           !config.features.llm.opencode.server.remote || config.features.llm.opencode.server.enable;
         message = "features.llm.opencode.server.remote requires features.llm.opencode.server.enable.";
       }
-      {
-        assertion =
-          !(config.features.llm.opencode.provider ? "ollama-remote")
-          || !config.features.llm.opencode.provider."ollama-remote".enable
-          || config.features.llm.opencode.provider."ollama-remote".baseURL != null;
-        message = "The OpenCode provider 'ollama-remote' requires a baseURL endpoint.";
-      }
     ];
   };
 }

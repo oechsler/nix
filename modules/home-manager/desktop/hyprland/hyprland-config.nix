@@ -204,7 +204,9 @@ let
     ${pkgs.hyprshot}/bin/hyprshot -m ${mode} --raw \
       | ${pkgs.satty}/bin/satty -f - \
         --copy-command '${pkgs.wl-clipboard}/bin/wl-copy --type image/png' \
-        --disable-notifications --early-exit --output-filename "$output"
+        --disable-notifications --early-exit --resize smart \
+        --app-id com.gabm.satty --title "Screenshot Preview" \
+        --output-filename "$output"
     satty_status=$?
      ${pkgs.coreutils}/bin/kill "$watcher_pid" 2>/dev/null || true
     wait "$watcher_pid" 2>/dev/null || true
@@ -585,6 +587,7 @@ in
           animations.enabled = true;
 
           dwindle = {
+            # Hyprland requires preserved split directions for the togglesplit bind.
             preserve_split = true;
             split_width_multiplier = 1.0;
           };
@@ -864,6 +867,21 @@ in
             float = true;
             pin = true;
             size = "25% 25%";
+          }
+          {
+            # Satty's screenshot canvas is an overlay, not a tiled work window.
+            match.class = "^com\\.gabm\\.satty$";
+            float = true;
+            center = true;
+            size = "75% 75%";
+          }
+          {
+            # Keep the float rule effective if the compositor exposes the title
+            # rather than the Wayland app ID as the window class.
+            match.title = "^Screenshot Preview$";
+            float = true;
+            center = true;
+            size = "75% 75%";
           }
         ];
 

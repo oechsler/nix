@@ -19,10 +19,6 @@ let
     else
       features.dev.languages;
   languageEnabled = name: features.dev.enable && builtins.elem name selectedLanguages;
-  localOllamaCfg = features.llm.ollama;
-  localOllamaEnabled = features.llm.enable && localOllamaCfg.enable;
-  localLlamaCppCfg = features.llm.llamaCpp;
-  localLlamaCppEnabled = features.llm.enable && localLlamaCppCfg.enable;
   opencodeTheme =
     {
       latte = "catppuccin";
@@ -47,50 +43,11 @@ let
     };
   };
   configuredProviders = lib.filterAttrs (_: provider: provider.enable) (
-    defaultProviders
-    // lib.optionalAttrs localOllamaEnabled { ollama = localOllamaProvider; }
-    // lib.optionalAttrs localLlamaCppEnabled { "llama-cpp" = localLlamaCppProvider; }
-    // cfg.provider
+    defaultProviders // cfg.provider
   );
   allowedModels =
     lib.mapAttrs (_: provider: builtins.attrNames provider.models) configuredProviders
     // lib.optionalAttrs (!(configuredProviders ? openai)) { openai = [ ]; };
-  localOllamaProvider = {
-    enable = true;
-    apiKeySecret = null;
-    apiKey = null;
-    baseURL = "http://127.0.0.1:11434/v1";
-    name = "Ollama";
-    package = "@ai-sdk/openai-compatible";
-    models = lib.mapAttrs (
-      _: model:
-      model
-      // lib.optionalAttrs ((model.context or null) == null) {
-        inherit (localOllamaCfg) context;
-      }
-      // lib.optionalAttrs ((model.output or null) == null) {
-        output = 16384;
-      }
-    ) localOllamaCfg.models;
-  };
-  localLlamaCppProvider = {
-    enable = true;
-    apiKeySecret = null;
-    apiKey = null;
-    baseURL = "http://127.0.0.1:${toString localLlamaCppCfg.port}/v1";
-    name = "llama.cpp";
-    package = "@ai-sdk/openai-compatible";
-    models = lib.mapAttrs (
-      _: model:
-      model
-      // lib.optionalAttrs ((model.context or null) == null) {
-        inherit (localLlamaCppCfg) context;
-      }
-      // lib.optionalAttrs ((model.output or null) == null) {
-        inherit (localLlamaCppCfg) output;
-      }
-    ) localLlamaCppCfg.models;
-  };
   providersWithSecrets = lib.filterAttrs (
     _: provider: provider.apiKeySecret != null
   ) configuredProviders;

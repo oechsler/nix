@@ -14,6 +14,8 @@
 
 let
   palette = config.theme.catppuccinPalette;
+  previewInset = theme.gaps.inner / 4.0;
+  previewSizeInset = builtins.div theme.gaps.inner 2;
   stripHash = value: builtins.substring 1 6 value;
   hyprshell = pkgs.hyprshell.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''
@@ -21,6 +23,18 @@ let
         --replace-fail 'set_cursor_from_name: Some("pointer"),' "" \
         --replace-fail 'connect_clicked[sender, id = self.workspace_id.clone()] => move |_| sender.output_sender().emit(WorkspacesOutput::Clicked(id.clone())),' ""
       substituteInPlace crates/windows-lib/src/shared/workspace_clients.rs \
+        --replace-fail 'set_ellipsize: pango::EllipsizeMode::End,' \
+          'set_ellipsize: pango::EllipsizeMode::End,
+                        set_width_chars: 1,
+                        set_max_width_chars: 12,' \
+        --replace-fail 'set_width_request: scale(self.data.width, self.scale),' \
+          'set_width_request: (scale(self.data.width, self.scale) - ${toString previewSizeInset}).max(1),' \
+        --replace-fail 'set_height_request: scale(self.data.height, self.scale),' \
+          'set_height_request: (scale(self.data.height, self.scale) - ${toString previewSizeInset}).max(1),' \
+        --replace-fail 'f64::from(scale(self.data.x, self.scale)),' \
+          'f64::from(scale(self.data.x, self.scale)) + ${lib.strings.floatToString previewInset},' \
+        --replace-fail 'f64::from(scale(self.data.y, self.scale)),' \
+          'f64::from(scale(self.data.y, self.scale)) + ${lib.strings.floatToString previewInset},' \
         --replace-fail 'set_cursor_from_name: Some("pointer"),' "" \
         --replace-fail 'connect_clicked[sender, id = self.id] => move |_| sender.output_sender().emit(WorkspaceClientsOutput::Clicked(id)),' ""
     '';
@@ -97,6 +111,10 @@ let
     .client {
       background: var(--client-color);
       border: none;
+      border-radius: ${toString theme.radius.small}px;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
     }
 
     .client.active,
@@ -148,13 +166,18 @@ in
       After = [ "graphical-session.target" ];
       PartOf = [ "graphical-session.target" ];
       X-Restart-Triggers = [
+        hyprshell
         hyprshellConfig
         hyprshellStyle
       ];
     };
     Service = {
       ExecStart = "${hyprshell}/bin/hyprshell run";
-      Environment = "PATH=/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin";
+      # GTK 4's background-effect protocol otherwise suppresses Hyprland's layer-rule blur.
+      Environment = [
+        "PATH=/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin"
+        "GDK_WAYLAND_DISABLE=ext_background_effect_manager_v1"
+      ];
       Restart = "on-failure";
       RestartSec = 3;
     };
