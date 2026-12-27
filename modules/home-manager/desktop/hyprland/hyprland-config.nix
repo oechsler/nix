@@ -465,6 +465,7 @@ in
 
     wayland.windowManager.hyprland = {
       enable = true;
+      # Keep XWayland for legacy GUI applications; no Xorg server or X sessions.
       xwayland.enable = true;
       configType = "lua";
 

@@ -59,7 +59,9 @@ pub unsafe extern "C" fn pam_sm_authenticate(
             PAM_SUCCESS
         }
         ffi::LDAP_INVALID_CREDENTIALS => PAM_AUTH_ERR,
-        ffi::LDAP_SERVER_DOWN
+        ffi::LDAP_BUSY
+        | ffi::LDAP_UNAVAILABLE
+        | ffi::LDAP_SERVER_DOWN
         | ffi::LDAP_CONNECT_ERROR
         | ffi::LDAP_TIMEOUT
         | ffi::LDAP_LOCAL_ERROR

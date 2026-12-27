@@ -1,9 +1,17 @@
 use std::ffi::CString;
-use std::os::raw::c_void;
+use std::os::raw::{c_long, c_void};
 use std::ptr;
 
 use crate::config::{ConnectionMode, Options};
 use crate::ffi;
+
+const LDAP_TIMEOUT_SECONDS: c_long = 3;
+
+#[repr(C)]
+struct Timeval {
+    seconds: c_long,
+    microseconds: c_long,
+}
 
 // Return the LDAP status unchanged: an invalid online password must never
 // fall through to the offline cache.
@@ -13,6 +21,10 @@ pub(crate) fn check_password(options: &Options, password: &[u8]) -> i32 {
     };
     let mut handle = ptr::null_mut();
     let version: i32 = 3;
+    let timeout = Timeval {
+        seconds: LDAP_TIMEOUT_SECONDS,
+        microseconds: 0,
+    };
 
     let status = unsafe {
         if options.connection_mode.uses_tls() {
@@ -35,6 +47,20 @@ pub(crate) fn check_password(options: &Options, password: &[u8]) -> i32 {
                 handle,
                 ffi::LDAP_OPT_PROTOCOL_VERSION,
                 &version as *const _ as *const c_void,
+            );
+        }
+        if status == ffi::LDAP_SUCCESS {
+            status = ffi::ldap_set_option(
+                handle,
+                ffi::LDAP_OPT_NETWORK_TIMEOUT,
+                &timeout as *const _ as *const c_void,
+            );
+        }
+        if status == ffi::LDAP_SUCCESS {
+            status = ffi::ldap_set_option(
+                handle,
+                ffi::LDAP_OPT_TIMEOUT,
+                &timeout as *const _ as *const c_void,
             );
         }
         if status == ffi::LDAP_SUCCESS && matches!(options.connection_mode, ConnectionMode::Tls) {

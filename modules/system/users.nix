@@ -16,7 +16,7 @@
 #
 # Authentication:
 #   - TOTP is the primary auth method (see auth.nix)
-#   - Password is a fallback for local services (login, sudo, SDDM)
+#   - Password is a fallback for local services (login, sudo, greetd)
 #   - Password authentication is provided by SSSD/LLDAP (see ldap.nix)
 #   - Root account is locked (only sudo access via user account)
 #   - The local shadow password remains locked; the account is still declared
@@ -68,7 +68,7 @@ in
     icon = lib.mkOption {
       type = lib.types.path;
       default = ../../.assets/sam-memoji.png;
-      description = "User profile picture (displayed by SDDM, system settings, etc.)";
+      description = "User profile picture (displayed by system settings and account-aware applications)";
     };
 
     keys = lib.mkOption {
@@ -141,9 +141,9 @@ in
     #---------------------------
     # 4. User Profile Picture
     #---------------------------
-    # AccountsService provides user icons to SDDM, system settings, etc.
+    # AccountsService provides user icons to system settings and account-aware applications.
     # Icons must be in /var/lib/AccountsService/icons/<username>
-    # Used by desktop account settings (SDDM, system settings)
+    # Used by desktop account settings.
     system.activationScripts.userIcon = lib.mkIf config.features.desktop.enable ''
       ${pkgs.coreutils}/bin/mkdir -p /var/lib/AccountsService/icons
       ${pkgs.coreutils}/bin/cp ${lib.escapeShellArg cfg.icon} ${lib.escapeShellArg "/var/lib/AccountsService/icons/${cfg.name}"}

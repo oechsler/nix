@@ -26,7 +26,7 @@
 #   Esc+Esc (terminal)   - Exit terminal mode
 #   <leader>ff/fg        - Find files / grep
 #   <leader>fb/fh        - Buffers / help
-#   <leader>fd/fr        - Diagnostics / resume search
+#   <leader>fr           - Resume search
 #   <leader>f./ft       - Recent files / TODOs
 #   <leader>/            - Search current buffer
 #   <leader>fs           - Search and replace (visual selection supported)
@@ -52,7 +52,6 @@
 #   LSP: gd/gD/gr/gi     - Definition / declaration / references / implementation
 #   LSP: K               - Hover documentation
 #   LSP: <leader>ca/rn   - Code action / rename
-#   LSP: <leader>ds      - Document symbols
 
 {
   pkgs,
@@ -215,6 +214,7 @@ in
       telescope-fzf-native-nvim
       plenary-nvim
       flash-nvim
+      toggleterm-nvim
 
       # Editing
       (nvim-treesitter.withPlugins (

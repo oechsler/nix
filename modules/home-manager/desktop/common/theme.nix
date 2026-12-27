@@ -106,6 +106,7 @@ in
         package = cursorPackage;
         size = cursorSize;
         gtk.enable = true;
+        # Provide the cursor theme to XWayland clients, not an Xorg session.
         x11.enable = true;
       };
 

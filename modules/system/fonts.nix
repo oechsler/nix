@@ -2,7 +2,7 @@
 #
 # This module configures the shared font family options, installs the font
 # packages needed by the system, configures desktop Fontconfig defaults, and
-# selects a stable console font size for Linux VTs.
+# selects a readable bitmap console font and size for Linux VTs, including tuigreet.
 #
 # Configuration options:
 #   fonts.ui.style = "monospace";      # UI font style (default: "monospace")
@@ -16,8 +16,9 @@
 #   "sans-serif" → Uses fonts.sansSerif (traditional desktop aesthetic)
 #
 # The resolved UI font is available as fonts.ui.font (read-only) and is
-# used by waybar, dunst, rofi, hyprlock, SDDM, GTK, and Qt apps.
-# Linux VTs use the packaged Terminus console font at the closest fixed size.
+# used by waybar, dunst, rofi, hyprlock, GTK, and Qt apps.
+# Linux VTs and tuigreet use Spleen, a high-resolution bitmap font. The size
+# setting selects the nearest available console font; it does not change Kitty.
 #
 # Note: Terminal (kitty) and code editors always use fonts.monospace,
 # regardless of fonts.ui.style.
@@ -37,18 +38,9 @@ let
     noto-fonts-cjk-sans
     noto-fonts-color-emoji
   ];
-  consoleFont = {
-    "10" = "ter-114n";
-    "11" = "ter-116n";
-    "12" = "ter-118n";
-    "13" = "ter-120n";
-    "14" = "ter-122n";
-    "15" = "ter-124n";
-    "16" = "ter-128n";
-  };
   consoleFontSize =
     let
-      requested = config.fonts.terminal.size;
+      requested = config.fonts.console.size;
     in
     if requested < 10 then
       10
@@ -56,6 +48,13 @@ let
       16
     else
       requested;
+  consoleFont =
+    if consoleFontSize <= 11 then
+      "spleen-8x16"
+    else if consoleFontSize <= 14 then
+      "spleen-12x24"
+    else
+      "spleen-16x32";
 in
 
 {
@@ -118,7 +117,13 @@ in
     terminal.size = lib.mkOption {
       type = lib.types.int;
       default = config.fonts.ui.size;
-      description = "Terminal (Kitty) font size; Linux VT uses its own fixed pixel grid";
+      description = "Terminal (Kitty) font size";
+    };
+
+    console.size = lib.mkOption {
+      type = lib.types.int;
+      default = 13;
+      description = "Linux virtual-console and greetd font size, mapped to the nearest Spleen bitmap size from 10 to 16";
     };
   };
 
@@ -128,8 +133,8 @@ in
 
   config = {
     console = {
-      packages = [ pkgs.terminus_font ];
-      font = consoleFont.${toString consoleFontSize};
+      packages = [ pkgs.spleen ];
+      font = consoleFont;
     };
 
     fonts = {

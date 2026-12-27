@@ -261,6 +261,10 @@ configuration.
 
 This layer selects the interactive session and shared desktop integrations.
 Desktop-specific settings are grouped below by the component they configure.
+Both KDE Plasma and Hyprland use greetd with tuigreet and the configured
+Catppuccin theme. tuigreet remembers the last user and session and masks
+password input with asterisks. Only Wayland sessions are offered; XWayland
+remains available for applications that require X11 compatibility.
 
 | Option                      | Default      | Description                                   |
 | --------------------------- | ------------ | --------------------------------------------- |
@@ -513,7 +517,7 @@ session itself.
 | Option                                | Default | Description                                          |
 | ------------------------------------- | ------- | ---------------------------------------------------- |
 | `features.gaming.enable`              | `true`  | Steam, Proton-GE, Gamescope, GameMode, and MangoHud. |
-| `features.gaming.steamMachine.enable` | `false` | Steam Gamescope session in SDDM.                     |
+| `features.gaming.steamMachine.enable` | `false` | Steam Gamescope session.                             |
 
 ```nix
 features = {
@@ -681,13 +685,10 @@ formatters for:
 #### Editors and IDEs
 
 Neovim is the default terminal editor with completion, diagnostics, LSP
-navigation, syntax highlighting, and format-on-save. JetBrains IDEs and DBeaver
-are optional GUI tools; GoLand and RustRover are selected by default.
-The Neovim file explorer uses `j`/`k` to move, `h` to move to the parent
-directory, and `l` to enter the selected directory or open a file. Enter opens
-or expands a node and Backspace closes a directory. Explorer directory changes
-also update Neovim's working directory. `<leader>e` toggles the explorer; `a`,
-`r`, and `d` create, rename, and delete files or directories.
+navigation, syntax highlighting, format-on-save, a project explorer, and a
+floating terminal. JetBrains IDEs and DBeaver are optional GUI tools; GoLand and
+RustRover are selected by default. In the file explorer, use `j`/`k` to move,
+`h`/`l` to navigate directories, and `f`/`F` to start/clear the filter.
 
 | Option                           | Default                    | Description                                             |
 | -------------------------------- | -------------------------- | ------------------------------------------------------- |
@@ -728,13 +729,14 @@ or expand, and `h` to go to the parent or close an expanded directory.
 | `Esc`, `Esc` in terminal      | Exit terminal mode.                                         |
 | `<leader>ff` / `<leader>fg`   | Find files / search text across files.                      |
 | `<leader>fb` / `<leader>fh`   | List buffers / search help.                                 |
-| `<leader>fd` / `<leader>fr`   | Show diagnostics / resume Telescope search.                 |
+| `<leader>fr`                  | Resume Telescope search.                                    |
 | `<leader>f.` / `<leader>ft`   | Recent files / TODO comments.                               |
 | `<leader>/`                   | Search in the current buffer.                               |
 | `<leader>fs`                  | Search and replace (also works on a visual selection).      |
 | `<leader>gb` / `<leader>gp`   | Toggle Git blame / preview the current hunk.                |
 | `<leader>gr` / `<leader>gs`   | Reset / stage the current Git hunk.                         |
 | `<leader>e`                   | Toggle the file explorer.                                   |
+| `<leader>ct`                  | Toggle the floating terminal.                               |
 | `h` / `l`                     | Move to parent / enter directory or open file.              |
 | `Enter` / `Backspace`         | Open/expand the selected node / close a directory.          |
 | `a` / `r` / `d`               | Create / rename / delete a file or directory in the tree.   |
@@ -755,7 +757,6 @@ or expand, and `h` to go to the parent or close an expanded directory.
 | `gd/gD/gr/gi`                 | LSP definition / declaration / references / implementation. |
 | `K`                           | Show LSP hover documentation.                               |
 | `<leader>ca` / `<leader>rn`   | LSP code action / rename.                                   |
-| `<leader>ds`                  | Show LSP document symbols.                                  |
 
 OpenCode runs separately from Neovim. Start it manually in Kitty with
 `opencode mini` in the project directory. Neovim does not start OpenCode;
@@ -1092,7 +1093,7 @@ values are supplied through SOPS.
 | `user.name`           | `flake.primaryUser`                      | Primary username; the flake value is shared with Disko and home paths.                                                                                                                                  |
 | `user.fullName`       | `"Samuel Oechsler"`                      | Full name                                                                                                                                                                                               |
 | `user.email`          | `"samuel@oechsler.it"`                   | Email address                                                                                                                                                                                           |
-| `user.icon`           | `.assets/sam-memoji.png`                 | Profile picture (SDDM)                                                                                                                                                                                  |
+| `user.icon`           | `.assets/sam-memoji.png`                 | User profile picture                                                                                                                                                                                    |
 | `user.keys`           | `https://git.at.oechsler.it/samuel.keys` | URL or local file containing public SSH keys; `null` or `""` disables local key synchronization.                                                                                                        |
 | `user.hashedPassword` | `"!"` (locked)                           | Local shadow password fallback; the runtime password is set from SOPS (`user/password`) when local password authentication is enabled. Can be overridden per-host with a hash (`mkpasswd -m yescrypt`). |
 | `user.directories`    | `[ "repos" ]`                            | Extra directories to create in `~`                                                                                                                                                                      |
@@ -1154,7 +1155,6 @@ sessions.
 | `theme.icons.name`                       | auto                 | Icon theme (`"Papirus-Light"` on latte, `"Papirus-Dark"` otherwise)                                                                                                                  |
 | `theme.icons.package`                    | Catppuccin Papirus   | Icon theme package (always Catppuccin Papirus)                                                                                                                                       |
 | `theme.wallpaperPath`                    | Generated            | Resolved wallpaper path.                                                                                                                                                             |
-| `theme.blurredWallpaperPath`             | Generated            | Resolved blurred wallpaper path.                                                                                                                                                     |
 | `theme.snowflakeCatppuccinized`          | Generated            | Resolved Catppuccin snowflake asset.                                                                                                                                                 |
 | `theme.qtConfig`                         | Generated            | Resolved Qt configuration.                                                                                                                                                           |
 
@@ -1201,7 +1201,8 @@ Font options are set in `configuration.nix` and shared with Home Manager.
 | `fonts.serif`         | `"Noto Serif"`              | Serif font (fontconfig default)                                           |
 | `fonts.ui.style`      | `"monospace"`               | Font style for UI elements: `"monospace"` or `"sans-serif"`               |
 | `fonts.ui.size`       | `11`                        | Default font size for UI elements                                         |
-| `fonts.terminal.size` | `fonts.ui.size`             | Terminal (Kitty) size and closest packaged Linux-VT font size             |
+| `fonts.terminal.size` | `fonts.ui.size`             | Terminal (Kitty) font size                                                |
+| `fonts.console.size`  | `13`                        | Linux VT and tuigreet Spleen bitmap size (available sizes: 10–16)         |
 
 ```nix
 fonts = {
@@ -1285,7 +1286,6 @@ displays = {
 | `displays.monitors.*.make`               | `null`        | Optional manufacturer, used for stable output identification     |
 | `displays.monitors.*.model`              | `null`        | Optional model, used for stable output identification            |
 | `displays.monitors.*.serial`             | `null`        | Optional serial number, used for stable output identification    |
-| `displays.monitors.*.edidHash`           | `null`        | Optional EDID identifier, used by SDDM for exact output matching |
 | `displays.monitors.*.width`              | `1920`        | Horizontal resolution                                            |
 | `displays.monitors.*.height`             | `1080`        | Vertical resolution                                              |
 | `displays.monitors.*.refreshRate`        | `60`          | Refresh rate in Hz                                               |

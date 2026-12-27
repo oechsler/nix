@@ -4,8 +4,7 @@
 # 1. Auto-detection: encrypted archive → fallback to Nix store path
 # 2. URL download (theme.backgrounds.path = "https://...")
 # 3. Catppuccin color grading via gowall (theme.backgrounds.catppuccinize.enable = true)
-# 4. Blurred wallpaper generation for SDDM login screen
-# 5. Fallback solid color when the Age identity is missing
+# 4. Fallback solid color when the Age identity is missing
 #
 # Modes (auto-detected from theme.backgrounds.path):
 #   URL (http:// or https://) → download via curl
@@ -30,7 +29,6 @@
 #
 # Output files:
 #   /var/lib/backgrounds/current.jpg         - Current wallpaper (Catppuccinized + JPG)
-#   /var/lib/backgrounds/current-blurred.jpg - Catppuccinized + blurred for SDDM
 #
 # How it works:
 # - If path is a URL → download via curl
@@ -40,7 +38,6 @@
 #   if that also fails → solid color fallback
 # - Convert to JPG (if needed) and save as current.jpg
 # - Apply gowall Catppuccin grade (if theme.backgrounds.catppuccinize.enable is true)
-# - Create blurred version for SDDM (blur radius 30)
 
 {
   config,
@@ -52,7 +49,6 @@
 let
   outputDir = "/var/lib/backgrounds";
   currentFile = "current.jpg";
-  blurredFile = "current-blurred.jpg";
 
   wallpaperPath = config.theme.backgrounds.path;
   wallpaperSource = toString wallpaperPath;
@@ -256,11 +252,10 @@ let
     IDENTITY_FILE="${config.sops.age.keyFile}"
     OUTPUT_DIR="${outputDir}"
     CURRENT="${outputDir}/${currentFile}"
-    BLURRED="${outputDir}/${blurredFile}"
     STAMP="${outputDir}/.wallpaper-stamp"
     CACHE_KEY="${wallpaperCacheKey}"
 
-    if [[ -s "$CURRENT" && -s "$BLURRED" && -f "$STAMP" ]] \
+    if [[ -s "$CURRENT" && -f "$STAMP" ]] \
       && [[ "$(${pkgs.coreutils}/bin/cat "$STAMP")" == "$CACHE_KEY" ]]; then
       echo "Wallpaper already prepared, using cached files"
       exit 0
@@ -305,11 +300,8 @@ let
       ${catppuccinizeStep}
     fi
 
-    # Create blurred version for SDDM login screen
-    ${pkgs.imagemagick}/bin/magick "$CURRENT" -blur 0x30 "$BLURRED"
-
     # Set world-readable permissions
-    ${pkgs.coreutils}/bin/chmod 644 "$CURRENT" "$BLURRED"
+    ${pkgs.coreutils}/bin/chmod 644 "$CURRENT"
     printf '%s\n' "$CACHE_KEY" > "$STAMP"
 
     # Signal user-level awww to reload (see awww.nix path unit)
@@ -382,7 +374,6 @@ in
     {
       theme = {
         wallpaperPath = "${outputDir}/${currentFile}";
-        blurredWallpaperPath = "${outputDir}/${blurredFile}";
       };
     }
 
@@ -410,7 +401,6 @@ in
 
           ${pkgs.coreutils}/bin/mkdir -p "${outputDir}"
           CURRENT="${outputDir}/${currentFile}"
-          BLURRED="${outputDir}/${blurredFile}"
 
           ${pkgs.curl}/bin/curl -fsSL -o "$CURRENT" "${wallpaperPath}"
 
@@ -419,11 +409,8 @@ in
             ${catppuccinizeStep}
           fi
 
-          # Create blurred version for SDDM (blur radius 30)
-          ${pkgs.imagemagick}/bin/magick "$CURRENT" -blur 0x30 "$BLURRED"
-
           # Set world-readable permissions
-          ${pkgs.coreutils}/bin/chmod 644 "$CURRENT" "$BLURRED"
+          ${pkgs.coreutils}/bin/chmod 644 "$CURRENT"
 
           # Signal user-level awww to reload (see awww.nix path unit)
           ${pkgs.coreutils}/bin/touch "/var/lib/backgrounds/.reload"

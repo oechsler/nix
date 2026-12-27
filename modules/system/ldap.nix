@@ -41,7 +41,7 @@ in
 
     # hyprlock authenticates as the desktop user rather than as root. The
     # verifier therefore needs to be private to that user, while still being
-    # readable by privileged PAM consumers such as login and SDDM.
+    # readable by privileged PAM consumers such as login and greetd.
     systemd.tmpfiles.rules = [
       "d /var/lib/pam-lldap 0700 ${userName} ${config.users.users.${userName}.group} -"
       "f ${cachePath} 0600 ${userName} ${config.users.users.${userName}.group} -"
@@ -82,18 +82,18 @@ in
           modulePath = "${config.security.pam.services.login.kwallet.package}/lib/security/pam_kwallet5.so";
           settings.use_authtok = true;
         };
-        sddm.rules.auth.gnome_keyring = {
+        greetd.rules.auth.gnome_keyring = {
           enable = !isKde;
           order = 12100;
           control = "optional";
           modulePath = "${pkgs.gnome-keyring}/lib/security/pam_gnome_keyring.so";
           settings.use_authtok = true;
         };
-        sddm.rules.auth.kwallet = {
+        greetd.rules.auth.kwallet = {
           enable = isKde;
           order = 12100;
           control = "optional";
-          modulePath = "${config.security.pam.services.sddm.kwallet.package}/lib/security/pam_kwallet5.so";
+          modulePath = "${config.security.pam.services.greetd.kwallet.package}/lib/security/pam_kwallet5.so";
           settings.use_authtok = true;
         };
       }

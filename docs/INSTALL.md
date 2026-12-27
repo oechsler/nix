@@ -237,9 +237,8 @@ Core state kept on every host (some directories may remain empty):
 
 Desktop state:
 
-- `/var/lib/backgrounds` (prepared wallpapers and blur cache)
+- `/var/lib/backgrounds` (prepared wallpapers)
 - `/var/lib/power-profiles-daemon` (active power profile)
-- `/var/lib/sddm` (desktop login)
 
 Feature-dependent state:
 

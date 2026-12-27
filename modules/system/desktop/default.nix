@@ -16,7 +16,7 @@ in
   imports = [
     ./kde.nix
     ./hyprland.nix
-    ./sddm.nix
+    ./greetd.nix
   ];
 
   # Prefer native Wayland for Chromium/Electron in graphical sessions.

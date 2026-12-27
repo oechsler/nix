@@ -131,7 +131,7 @@ let
     case "$command" in
       set-default-desktop-session)
         # SteamOS uses this to tell steamos-manager which desktop to launch.
-        # Our lightweight implementation returns to SDDM instead.
+        # Our lightweight implementation returns to the greetd login screen instead.
         exit 0
         ;;
       switch-to-desktop|desktop|switch-to-gaming-mode|gaming)
@@ -299,7 +299,7 @@ in
       default = true;
     };
     steamMachine = {
-      enable = lib.mkEnableOption "Steam Machine mode with a selectable Steam session in SDDM";
+      enable = lib.mkEnableOption "Steam Machine mode with a selectable Steam session";
     };
   };
 

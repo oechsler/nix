@@ -1,7 +1,7 @@
 # Display Configuration
 #
 # This module defines monitor configuration options.
-# Used by: Hyprland, SDDM, and other display managers.
+# Used by: Hyprland and other display consumers.
 #
 # Configuration example:
 #   displays.defaultWorkspaceCount = 4;
@@ -69,7 +69,7 @@
             edidHash = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description = "Optional SHA-256 hash of this monitor's EDID for exact SDDM layout matching";
+              description = "Optional SHA-256 hash of this monitor's EDID for exact output matching";
             };
             make = lib.mkOption {
               type = lib.types.nullOr lib.types.str;

@@ -14,11 +14,15 @@ pub(crate) const PAM_AUTHTOK: c_int = 6;
 
 pub(crate) const LDAP_SUCCESS: c_int = 0;
 pub(crate) const LDAP_INVALID_CREDENTIALS: c_int = 49;
+pub(crate) const LDAP_BUSY: c_int = 51;
+pub(crate) const LDAP_UNAVAILABLE: c_int = 52;
 pub(crate) const LDAP_SERVER_DOWN: c_int = 81;
 pub(crate) const LDAP_CONNECT_ERROR: c_int = 91;
 pub(crate) const LDAP_TIMEOUT: c_int = 85;
 pub(crate) const LDAP_LOCAL_ERROR: c_int = -2;
 pub(crate) const LDAP_OPT_PROTOCOL_VERSION: c_int = 17;
+pub(crate) const LDAP_OPT_TIMEOUT: c_int = 0x5002;
+pub(crate) const LDAP_OPT_NETWORK_TIMEOUT: c_int = 0x5005;
 pub(crate) const LDAP_OPT_X_TLS_CACERTFILE: c_int = 0x6002;
 pub(crate) const LDAP_OPT_X_TLS_REQUIRE_CERT: c_int = 0x6006;
 pub(crate) const LDAP_OPT_X_TLS_DEMAND: c_int = 2;

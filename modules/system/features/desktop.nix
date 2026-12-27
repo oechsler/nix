@@ -5,7 +5,7 @@
 {
   options.features = {
     desktop = {
-      enable = (lib.mkEnableOption "desktop environment (Hyprland, SDDM, LibreWolf)") // {
+      enable = (lib.mkEnableOption "desktop environment (Hyprland, greetd, LibreWolf)") // {
         default = config.features.hardware.formFactor != "headless";
       };
       wm = lib.mkOption {

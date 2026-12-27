@@ -35,15 +35,15 @@ features = {
 };
 ```
 
-When enabled, a dedicated PAM module uses LLDAP only as the password provider for the locally declared `user.name`. It binds directly as that user, so no LLDAP bind account, UID/GID attributes, groups, or NSS lookups are needed. Use `ldaps://` for encrypted transport; `ldap://` is also accepted for trusted test networks where the operator accepts plaintext password transport. Successful LDAP passwords are cached locally as an Argon2id verifier and used only when LDAP is unreachable; an online LDAP password failure never falls back to the cache. When disabled, the local SOPS password is used again.
+When enabled, a dedicated PAM module uses LLDAP only as the password provider for the locally declared `user.name`. It binds directly as that user, so no LLDAP bind account, UID/GID attributes, groups, or NSS lookups are needed. Use `ldaps://` for encrypted transport; `ldap://` is also accepted for trusted test networks where the operator accepts plaintext password transport. Successful LDAP passwords are cached locally and used when LDAP is unavailable; a wrong password against a responsive server is still rejected. LDAP checks time out after three seconds so a stalled server does not block login indefinitely. When disabled, the local SOPS password is used again.
 
-> **Note:** SDDM, polkit, and hyprlock always use **password only**, regardless of which 2FA method is enabled. This is required so that `pam_gnome_keyring` can capture the login password at SDDM and auto-unlock the GNOME Keyring. YubiKey login skips `pam_gnome_keyring`'s auth phase, leaving the keyring locked.
+> **Note:** greetd, polkit, and hyprlock always use **password only**, regardless of which 2FA method is enabled. This lets `pam_gnome_keyring` capture the login password and unlock the GNOME Keyring. YubiKey login skips `pam_gnome_keyring`'s auth phase, leaving the keyring locked.
 
 ## Authentication Flows
 
-### Login / SDDM
+### Graphical login / greetd
 
-Password only. TOTP is excluded because SDDM's greeter mishandles multi-prompt PAM. YubiKey is excluded so that `pam_gnome_keyring` can capture the password and auto-unlock the GNOME Keyring. SDDM inherits login's PAM configuration.
+Password only. TOTP and YubiKey are excluded so `pam_gnome_keyring` can capture the password and unlock the GNOME Keyring. greetd uses its own PAM service.
 
 | Enabled      | Auth chain |
 | ------------ | ---------- |
@@ -65,7 +65,7 @@ attempts before the next method is tried.
 
 ### Polkit
 
-Password only. TOTP and YubiKey are both excluded — password is required here for the same reason as SDDM: if polkit used a different credential, apps would prompt for the GNOME Keyring password separately on every privileged action.
+Password only. TOTP and YubiKey are both excluded — password is required here for the same reason as graphical login: if polkit used a different credential, apps would prompt for the GNOME Keyring password separately on every privileged action.
 
 | Enabled      | Auth chain |
 | ------------ | ---------- |

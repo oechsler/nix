@@ -18,7 +18,33 @@ let
   previewSizeInset = builtins.div theme.gaps.inner 2;
   stripHash = value: builtins.substring 1 6 value;
   hyprshell = pkgs.hyprshell.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.python3 ];
     postPatch = (old.postPatch or "") + ''
+      # Modifier-release binds must not require the released modifier.
+      ${pkgs.python3}/bin/python3 <<'PY'
+      from pathlib import Path
+      import re
+
+      path = Path("crates/windows-lib/src/keybinds.rs")
+      source = path.read_text()
+      release_keys = [
+          "switch.modifier.to_keysym_l().into(),",
+          "switch.modifier.to_keysym_r().into(),",
+          'Box::from("Shift_L"),',
+          'Box::from("Shift_R"),',
+      ]
+      for key in release_keys:
+          pattern = r'mods: vec!\[(?:switch.modifier.to_str\(\)|"SHIFT")\],\n\s+key: ' + re.escape(key)
+          source, count = re.subn(
+              pattern,
+              "mods: vec![],\n            key: " + key,
+              source,
+              count=1,
+          )
+          if count != 1:
+              raise RuntimeError(f"expected exactly one modifier-release bind for {key}, got {count}")
+      path.write_text(source)
+      PY
       substituteInPlace crates/windows-lib/src/shared/workspaces.rs \
         --replace-fail 'set_cursor_from_name: Some("pointer"),' "" \
         --replace-fail 'connect_clicked[sender, id = self.workspace_id.clone()] => move |_| sender.output_sender().emit(WorkspacesOutput::Clicked(id.clone())),' ""

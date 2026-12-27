@@ -311,11 +311,6 @@ in
       description = "Runtime path to the current wallpaper (set by backgrounds module)";
     };
 
-    blurredWallpaperPath = lib.mkOption {
-      type = lib.types.str;
-      description = "Runtime path to blurred wallpaper for SDDM login screen (set by backgrounds module)";
-    };
-
     snowflakeCatppuccinized = lib.mkOption {
       type = lib.types.path;
       readOnly = true;

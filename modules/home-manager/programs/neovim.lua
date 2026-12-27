@@ -23,7 +23,7 @@ vim.g.maplocalleader = " "
 
 -- Editor settings
 vim.opt.number = true
-vim.opt.relativenumber = true
+vim.opt.relativenumber = false
 vim.opt.signcolumn = "yes"
 vim.opt.showmode = false
 vim.opt.shortmess:append("I")
@@ -49,13 +49,33 @@ vim.diagnostic.config({
 	severity_sort = true,
 	float = { border = "rounded", source = "if_many" },
 	underline = { severity = vim.diagnostic.severity.ERROR },
-	virtual_text = { spacing = 2 },
+	virtual_text = { spacing = 2, source = "if_many" },
 	signs = true,
 })
 
 --------------------------------------------------------
 -- UI
 --------------------------------------------------------
+local function is_document_buffer(bufnr)
+	return vim.api.nvim_buf_is_valid(bufnr)
+		and vim.bo[bufnr].buflisted
+		and vim.bo[bufnr].buftype == ""
+		and vim.api.nvim_buf_get_name(bufnr) ~= ""
+		and vim.bo[bufnr].filetype ~= "alpha"
+end
+
+local function close_buffer(bufnr)
+	if vim.api.nvim_get_current_buf() == bufnr then
+		for _, candidate in ipairs(vim.api.nvim_list_bufs()) do
+			if candidate ~= bufnr and is_document_buffer(candidate) then
+				vim.api.nvim_set_current_buf(candidate)
+				break
+			end
+		end
+	end
+	vim.cmd("confirm bdelete " .. bufnr)
+end
+
 do
 	local palette = require("catppuccin.palettes").get_palette()
 	require("notify").setup({ background_colour = palette.base })
@@ -98,7 +118,7 @@ do
 			globalstatus = false,
 			section_separators = { left = "", right = "" },
 			component_separators = { left = "", right = "" },
-			disabled_filetypes = { statusline = { "neo-tree" } },
+			disabled_filetypes = { statusline = { "neo-tree", "alpha" } },
 		},
 		sections = {
 			lualine_a = { "mode" },
@@ -107,6 +127,19 @@ do
 			lualine_x = { "encoding", "fileformat", "filetype" },
 			lualine_y = { "progress" },
 			lualine_z = {
+				function()
+					local clients = vim.lsp.get_clients({ bufnr = 0 })
+					if #clients == 0 then
+						return ""
+					end
+					return "LSP: "
+						.. table.concat(
+							vim.tbl_map(function(client)
+								return client.name
+							end, clients),
+							", "
+						)
+				end,
 				{
 					function()
 						return require("opencode").statusline()
@@ -125,9 +158,13 @@ do
 			show_close_icon = false,
 			show_buffer_close_icons = true,
 			separator_style = "thin",
-			close_command = "confirm bdelete %d",
-			middle_mouse_command = "confirm bdelete %d",
+			close_command = close_buffer,
+			middle_mouse_command = close_buffer,
 			diagnostics = "nvim_lsp",
+			custom_filter = function(bufnr)
+				return vim.bo[bufnr].filetype ~= "alpha"
+					and (vim.api.nvim_buf_get_name(bufnr) ~= "" or vim.bo[bufnr].modified)
+			end,
 			diagnostics_indicator = function(count, level)
 				local icon = level:match("error") and " " or level:match("warning") and " " or " "
 				return icon .. count
@@ -224,7 +261,7 @@ require("nvim-tree").setup({
 	view = {
 		adaptive_size = false,
 		preserve_window_proportions = true,
-		width = 40,
+		width = 32,
 	},
 	renderer = {
 		group_empty = true,
@@ -234,10 +271,18 @@ require("nvim-tree").setup({
 			enable = true,
 		},
 	},
+	live_filter = {
+		always_show_folders = false,
+	},
 })
 
 require("telescope").setup({ extensions = { fzf = {} } })
 pcall(require("telescope").load_extension, "fzf")
+
+require("toggleterm").setup({
+	direction = "float",
+	float_opts = { border = "rounded" },
+})
 
 do
 	local dashboard = require("alpha.themes.dashboard")
@@ -275,6 +320,109 @@ do
 	}
 	require("alpha").setup(dashboard.config)
 end
+
+local function show_start_page()
+	if vim.bo.filetype == "alpha" then
+		return
+	end
+
+	local tree_win = require("nvim-tree.api").tree.winid()
+	if tree_win and vim.api.nvim_get_current_win() == tree_win then
+		vim.cmd("rightbelow vnew")
+	end
+
+	local previous_buffer = vim.api.nvim_get_current_buf()
+	vim.cmd("Alpha")
+	local alpha_buffer = vim.api.nvim_get_current_buf()
+	if previous_buffer ~= alpha_buffer and vim.api.nvim_buf_is_valid(previous_buffer) then
+		local previous = vim.bo[previous_buffer]
+		if previous.buftype == "" and vim.api.nvim_buf_get_name(previous_buffer) == "" and not previous.modified then
+			pcall(vim.api.nvim_buf_delete, previous_buffer, { force = true })
+		end
+	end
+end
+
+local allow_quickfix_open = false
+vim.api.nvim_create_autocmd("BufWinEnter", {
+	desc = "Close quickfix windows unless explicitly requested",
+	callback = function(args)
+		if allow_quickfix_open or vim.bo[args.buf].buftype ~= "quickfix" then
+			return
+		end
+		vim.schedule(function()
+			for _, win in ipairs(vim.api.nvim_list_wins()) do
+				if vim.api.nvim_win_get_buf(win) == args.buf then
+					pcall(vim.api.nvim_win_close, win, false)
+				end
+			end
+		end)
+	end,
+})
+
+vim.api.nvim_create_user_command("QfToggle", function()
+	local quickfix_win = vim.fn.getqflist({ winid = 0 }).winid
+	if quickfix_win ~= 0 then
+		vim.api.nvim_win_close(quickfix_win, false)
+		return
+	end
+
+	allow_quickfix_open = true
+	local ok, err = pcall(vim.cmd, "copen")
+	allow_quickfix_open = false
+	if not ok then
+		error(err)
+	end
+end, { desc = "Toggle the quickfix list" })
+
+vim.api.nvim_create_autocmd("BufDelete", {
+	desc = "Return to the start page after closing the last document",
+	callback = function()
+		vim.schedule(function()
+			if vim.bo[vim.api.nvim_get_current_buf()].filetype == "alpha" then
+				return
+			end
+
+			local has_document = false
+			local empty_buffers = {}
+			for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+				if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
+					local name = vim.api.nvim_buf_get_name(buf)
+					if vim.bo[buf].buftype == "" and name ~= "" and vim.bo[buf].filetype ~= "alpha" then
+						has_document = true
+					elseif vim.bo[buf].buftype == "" and name == "" then
+						if vim.bo[buf].modified then
+							has_document = true
+						else
+							table.insert(empty_buffers, buf)
+						end
+					end
+				end
+			end
+			if has_document then
+				return
+			end
+
+			show_start_page()
+			for _, buf in ipairs(empty_buffers) do
+				if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].filetype ~= "alpha" then
+					pcall(vim.api.nvim_buf_delete, buf, { force = true })
+				end
+			end
+		end)
+	end,
+})
+
+vim.api.nvim_create_autocmd("VimEnter", {
+	once = true,
+	desc = "Show the start page when Neovim starts without a file",
+	callback = function()
+		if vim.fn.argc() ~= 0 or vim.bo.buftype ~= "" or vim.api.nvim_buf_get_name(0) ~= "" then
+			return
+		end
+
+		show_start_page()
+	end,
+})
 
 require("flash").setup()
 
@@ -319,8 +467,7 @@ require("gitsigns").setup({
 		topdelete = { text = "‾" },
 		changedelete = { text = "~" },
 	},
-	current_line_blame = true,
-	current_line_blame_opts = { delay = 300 },
+	current_line_blame = false,
 })
 
 require("todo-comments").setup()
@@ -372,6 +519,15 @@ vim.lsp.config("nil_ls", {
 	cmd = { "nil" },
 	filetypes = { "nix" },
 	root_markers = { "flake.nix", "shell.nix", "default.nix" },
+	settings = {
+		["nil"] = {
+			nix = {
+				flake = {
+					autoArchive = true,
+				},
+			},
+		},
+	},
 })
 vim.lsp.config("gopls", {
 	cmd = { "gopls" },
@@ -501,7 +657,6 @@ vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Find files" })
 vim.keymap.set("n", "<leader>fg", builtin.live_grep, { desc = "Grep" })
 vim.keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Buffers" })
 vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Help" })
-vim.keymap.set("n", "<leader>fd", builtin.diagnostics, { desc = "Diagnostics" })
 vim.keymap.set("n", "<leader>fr", builtin.resume, { desc = "Resume search" })
 vim.keymap.set("n", "<leader>f.", builtin.oldfiles, { desc = "Recent files" })
 vim.keymap.set("n", "<leader>ft", "<cmd>TodoTelescope<cr>", { desc = "TODOs" })
@@ -519,6 +674,7 @@ vim.keymap.set("n", "<leader>gs", "<cmd>Gitsigns stage_hunk<cr>", { desc = "Stag
 
 -- Navigation
 vim.keymap.set("n", "<leader>e", "<cmd>NvimTreeToggle<cr>", { desc = "Toggle file explorer" })
+vim.keymap.set("n", "<leader>ct", "<cmd>ToggleTerm direction=float<cr>", { desc = "Floating terminal" })
 vim.keymap.set({ "n", "x", "o" }, "<leader>sj", function()
 	require("flash").jump()
 end, { desc = "Flash jump" })
@@ -545,7 +701,7 @@ for i = 1, 9 do
 	vim.keymap.set("n", "<leader>" .. i, "<cmd>BufferLineGoToBuffer " .. i .. "<cr>", { desc = "Buffer " .. i })
 end
 vim.keymap.set("n", "<leader>t", "<cmd>enew<cr>", { desc = "New buffer" })
-vim.keymap.set("n", "<leader>w", "<cmd>bdelete<cr>", { desc = "Close buffer" })
+vim.keymap.set("n", "<leader>w", close_buffer, { desc = "Close buffer" })
 vim.keymap.set("n", "<C-Tab>", "<cmd>BufferLineCycleNext<cr>", { desc = "Next buffer" })
 vim.keymap.set("n", "<C-S-Tab>", "<cmd>BufferLineCyclePrev<cr>", { desc = "Previous buffer" })
 vim.keymap.set("n", "<A-Right>", "<cmd>BufferLineMoveNext<cr>", { desc = "Move buffer right" })
@@ -591,7 +747,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("K", vim.lsp.buf.hover, "Hover")
 		map("<leader>ca", vim.lsp.buf.code_action, "Code action")
 		map("<leader>rn", vim.lsp.buf.rename, "Rename")
-		map("<leader>ds", builtin.lsp_document_symbols, "Document symbols")
 
 		local client = vim.lsp.get_client_by_id(args.data.client_id)
 		if client and client:supports_method("textDocument/documentHighlight") then
