@@ -16,15 +16,22 @@ let
     .${config.theme.catppuccin.flavor}.colors;
   color = name: lib.removePrefix "#" palette.${name}.hex;
   accent = color config.theme.catppuccin.accent;
-  refreshRates = lib.unique (map (monitor: monitor.refreshRate) config.displays.monitors);
-  backgroundFps = if builtins.length refreshRates == 1 then builtins.head refreshRates else null;
-  matrixFps = if backgroundFps == null then 30 else backgroundFps;
-  matrixSpeed = lib.concatStringsSep "," (
-    map (speed: toString (speed / matrixFps)) [
-      0.6
-      1.8
-    ]
-  );
+  waylandSessions =
+    if isKde then
+      "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
+    else
+      pkgs.runCommand "greetd-wayland-sessions" { } ''
+        mkdir -p "$out"
+        for session in ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions/*.desktop; do
+          [ -e "$session" ] || continue
+          if [ "$(basename "$session")" != "hyprland.desktop" ]; then
+            ln -s "$session" "$out/"
+          fi
+        done
+      '';
+  sessionWrapper = pkgs.writeShellScript "greetd-session-wrapper" ''
+    exec ${pkgs.systemd}/bin/systemd-cat --identifier=wayland-session "$@"
+  '';
   tuigreetTheme = lib.concatStringsSep ";" [
     "border=#${color "surface1"}"
     "text=#${color "text"}"
@@ -56,21 +63,11 @@ in
               "--asterisks"
               "--asterisks-char '●'"
               "--remember"
-              "--remember-session"
-              "--background matrix"
+              "--remember-user-session"
+              "--session-wrapper ${sessionWrapper}"
             ]
-            ++ lib.optional (backgroundFps != null) "--background-fps ${toString backgroundFps}"
             ++ [
-              "--matrix-colors '${
-                lib.concatStringsSep "," [
-                  "#${color "green"}"
-                  "#${color "teal"}"
-                  "#${color "surface1"}"
-                ]
-              }'"
-              "--matrix-length 5,12"
-              "--matrix-speed ${matrixSpeed}"
-              "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
+              "--sessions ${waylandSessions}"
               "--theme '${tuigreetTheme}'"
             ]
           );
