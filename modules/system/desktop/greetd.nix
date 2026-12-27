@@ -52,6 +52,21 @@ let
 in
 {
   config = lib.mkIf config.features.desktop.enable {
+    environment.etc."tuigreet/config.toml".text = ''
+      [layout.widgets.status_bar]
+      show_reset = false
+      show_command = false
+      show_session = true
+      show_power = true
+      show_background = false
+      show_session_status = false
+      show_caps_lock = false
+
+      [keybindings]
+      sessions = 3
+      power = 12
+    '';
+
     services.greetd = {
       enable = true;
       settings = {

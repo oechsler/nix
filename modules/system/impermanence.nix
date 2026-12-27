@@ -82,6 +82,7 @@ in
       ++ lib.optionals config.features.desktop.enable [
         "/var/lib/backgrounds" # Prepared wallpaper and blur cache
         "/var/lib/power-profiles-daemon" # Active power profile
+        "/var/cache/tuigreet" # Remembered greeter username and session
       ]
       ++ lib.optionals config.features.wifi.enable [
         "/var/lib/iwd" # WiFi credentials
