@@ -16,6 +16,15 @@ let
     .${config.theme.catppuccin.flavor}.colors;
   color = name: lib.removePrefix "#" palette.${name}.hex;
   accent = color config.theme.catppuccin.accent;
+  refreshRates = lib.unique (map (monitor: monitor.refreshRate) config.displays.monitors);
+  backgroundFps = if builtins.length refreshRates == 1 then builtins.head refreshRates else null;
+  matrixFps = if backgroundFps == null then 30 else backgroundFps;
+  matrixSpeed = lib.concatStringsSep "," (
+    map (speed: toString (speed / matrixFps)) [
+      0.6
+      1.8
+    ]
+  );
   tuigreetTheme = lib.concatStringsSep ";" [
     "border=#${color "surface1"}"
     "text=#${color "text"}"
@@ -40,15 +49,31 @@ in
       enable = true;
       settings = {
         default_session = {
-          command = lib.concatStringsSep " " [
-            "${lib.getExe pkgs.tuigreet}"
-            "--time"
-            "--asterisks"
-            "--remember"
-            "--remember-session"
-            "--sessions /run/current-system/sw/share/wayland-sessions"
-            "--theme '${tuigreetTheme}'"
-          ];
+          command = lib.concatStringsSep " " (
+            [
+              "${lib.getExe pkgs.tuigreet}"
+              "--width 60"
+              "--asterisks"
+              "--asterisks-char '●'"
+              "--remember"
+              "--remember-session"
+              "--background matrix"
+            ]
+            ++ lib.optional (backgroundFps != null) "--background-fps ${toString backgroundFps}"
+            ++ [
+              "--matrix-colors '${
+                lib.concatStringsSep "," [
+                  "#${color "green"}"
+                  "#${color "teal"}"
+                  "#${color "surface1"}"
+                ]
+              }'"
+              "--matrix-length 5,12"
+              "--matrix-speed ${matrixSpeed}"
+              "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
+              "--theme '${tuigreetTheme}'"
+            ]
+          );
           user = "greeter";
         };
       }

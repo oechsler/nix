@@ -177,7 +177,12 @@ let
     case "$choice" in
        "${powerLock}") exec ${pkgs.hyprlock}/bin/hyprlock ;;
        "${powerSuspend}") suspend ;;
-       "${powerLogout}") ${pkgs.uwsm}/bin/uwsm stop ;;
+       "${powerLogout}")
+         if ${pkgs.uwsm}/bin/uwsm check is-active >/dev/null 2>&1; then
+           exec ${pkgs.uwsm}/bin/uwsm stop
+         fi
+         exec ${pkgs.hyprland}/bin/hyprctl dispatch exit
+         ;;
        "${powerReboot}") ${pkgs.systemd}/bin/systemctl reboot ;;
        "${powerOff}") ${pkgs.systemd}/bin/systemctl poweroff ;;
        "${powerFirmware}") ${pkgs.systemd}/bin/systemctl reboot --firmware-setup ;;
